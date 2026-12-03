@@ -232,7 +232,7 @@
       for (const id of ["height", "hdl", "ldl"]) {
         const observation = latest(observations, codes[id]);
         const result = quantity(observation);
-        const value = result ? [result.number, result.unit].filter(part => part !== "").join(" ") : "";
+        const value = result ? [result.number.toFixed(1), result.unit].filter(part => part !== "").join(" ") : "";
         showRow(id, value, formatDate(resultDate(observation)));
       }
       showBloodPressure(observations);
