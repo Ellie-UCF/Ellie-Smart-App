@@ -279,7 +279,7 @@
       var name = codeText(resource.code) || "Result";
       var quantity = resource.valueQuantity;
       if (quantity && quantity.value != null) {
-        return name + ": " + quantity.value + (quantity.unit ? " " + quantity.unit : "");
+        return name + ": " + quantity.value.toFixed(1) + (quantity.unit ? " " + quantity.unit : "");
       }
       if (resource.valueString) return name + ": " + resource.valueString;
       return name;
