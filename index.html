@@ -3,26 +3,71 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>My summary | SMART Patient App</title>
+  <title>My summary | Ellie-Smart App</title>
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
   <style>
-    body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 40rem; line-height: 1.45; padding: 0 1rem; }
-    section { margin-top: 1.5rem; }
-    h2 { font-size: 1.1rem; margin-bottom: 0.3rem; }
-    ul { margin: 0.2rem 0 0; padding-left: 1.2rem; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #f2f6f6;
+      color: #19333a;
+      font: 1rem/1.55 system-ui, sans-serif;
+    }
+    main { width: min(100% - 2rem, 56rem); margin: 2rem auto; }
+    .page-header {
+      padding: 1.6rem clamp(1rem, 4vw, 2rem);
+      border-radius: 1rem;
+      background: #124c50;
+      color: white;
+    }
+    .app-name { margin: 0; color: #c6eddf; font-weight: 650; }
+    h1 { margin: .25rem 0 0; font-size: clamp(1.8rem, 5vw, 2.5rem); line-height: 1.15; }
+    h2 { margin: 0 0 .5rem; font-size: 1.15rem; }
+    .card {
+      min-width: 0;
+      padding: 1.15rem 1.3rem;
+      background: white;
+      border: 1px solid #d6e3e2;
+      border-radius: .85rem;
+      overflow-wrap: anywhere;
+    }
+    .patient-card, .share-card, #signed-out { margin-top: 1rem; }
+    .patient-card { border-inline-start: .3rem solid #208377; }
+    #identity { margin: 0; }
+    .summary-grid { display: grid; gap: .85rem; margin-top: .85rem; }
+    @media (min-width: 40rem) {
+      .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .results-card { grid-column: 1 / -1; }
+    }
+    ul { margin: 0; padding-inline-start: 1.2rem; }
+    li + li { margin-top: .35rem; }
+    a { color: #075d55; text-underline-offset: .2em; }
     button, textarea { font: inherit; }
+    button {
+      padding: .65rem 1rem;
+      border: 0;
+      border-radius: .5rem;
+      background: #075d55;
+      color: white;
+      font-weight: 650;
+      cursor: pointer;
+    }
+    :is(a, button, textarea):focus-visible { outline: 3px solid #258879; outline-offset: 3px; }
     textarea { width: 100%; min-height: 6rem; }
     .error { color: #8a1f1f; }
-    .muted { color: #444; }
-    #qr { display: none; margin-top: 0.75rem; }
+    .muted { color: #456068; }
+    #qr { display: none; margin-top: .75rem; overflow-x: auto; }
   </style>
 </head>
 <body>
   <main>
-    <h1>My summary</h1>
+    <header class="page-header">
+      <p class="app-name">Ellie-Smart App</p>
+      <h1>My summary</h1>
+    </header>
 
-    <section id="signed-out">
+    <section id="signed-out" class="card">
       <p>Sign in as the patient. This app builds an International Patient Summary from your sandbox record, then a SMART Health Link you can scan.</p>
       <ul>
         <li><a href="./launch.html">Sign in</a></li>
@@ -31,21 +76,37 @@
     </section>
 
     <section id="record" hidden>
-      <h2>Patient</h2>
-      <p id="identity"></p>
+      <div class="card patient-card">
+        <h2>Patient</h2>
+        <p id="identity"></p>
+      </div>
 
-      <h2>Problems</h2>
-      <ul id="problems"></ul>
-      <h2>Allergies</h2>
-      <ul id="allergies"></ul>
-      <h2>Medications</h2>
-      <ul id="medications"></ul>
-      <h2>Immunizations</h2>
-      <ul id="immunizations"></ul>
-      <h2>Results</h2>
-      <ul id="results"></ul>
+      <div class="summary-grid">
 
-      <section>
+        <section class="card">
+          <h2>Problems</h2>
+          <ul id="problems"></ul>
+        </section>
+        <section class="card">
+          <h2>Allergies</h2>
+          <ul id="allergies"></ul>
+        </section>
+        <section class="card">
+          <h2>Medications</h2>
+          <ul id="medications"></ul>
+        </section>
+        <section class="card">
+          <h2>Immunizations</h2>
+          <ul id="immunizations"></ul>
+        </section>
+        <section class="card results-card">
+          <h2>Results</h2>
+          <ul id="results"></ul>
+        </section>
+
+      </div>
+
+      <section class="card share-card">
         <h2>SMART Health Link</h2>
         <p class="muted">Creates a SMART Health Link and hosts the encrypted summary on the public SHL demo server so you can scan right away.</p>
         <p><button id="share" type="button">Create health link</button></p>
@@ -279,7 +340,8 @@
       var name = codeText(resource.code) || "Result";
       var quantity = resource.valueQuantity;
       if (quantity && quantity.value != null) {
-        return name + ": " + quantity.value + (quantity.unit ? " " + quantity.unit : "");
+        var value = typeof quantity.value === "number" ? quantity.value.toFixed(1) : quantity.value;
+        return name + ": " + value + (quantity.unit ? " " + quantity.unit : "");
       }
       if (resource.valueString) return name + ": " + resource.valueString;
       return name;
