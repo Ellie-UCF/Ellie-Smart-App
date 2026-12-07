@@ -88,6 +88,8 @@
           <div><dt>DOB</dt><dd id="patient-dob"></dd></div>
           <div><dt>Age</dt><dd id="patient-age"></dd></div>
           <div><dt>Body Height</dt><dd id="patient-height"></dd></div>
+          <div><dt>Body Weight</dt><dd id="patient-weight"></dd></div>
+          <div><dt>BMI</dt><dd id="patient-bmi"></dd></div>
         </dl>
       </div>
 
@@ -149,7 +151,8 @@
     var smokingCodes = ["72166-2", "11367-0"];
     var bmiCodes = ["39156-5"];
     var heightCodes = ["8302-2"];
-    var observationCodes = glucoseCodes.concat(bloodPressureCodes, smokingCodes, bmiCodes, heightCodes);
+    var weightCodes = ["29463-7", "3141-9"];
+    var observationCodes = glucoseCodes.concat(bloodPressureCodes, smokingCodes, bmiCodes, heightCodes, weightCodes);
 
     FHIR.oauth2.ready()
       .then(loadSummary)
@@ -224,7 +227,11 @@
       showRiskObservations(data.riskObservations);
       fillList("results", data.results.filter(function (item) {
         return !hasCode(item, bloodPressureCodes);
-      }), resultLine);
+      }).sort(function (a, b) {
+        return observationTime(b) - observationTime(a);
+      }), function (item) {
+        return resultLine(item) + " · " + observationDateLabel(item);
+      });
     }
 
     function hasCode(observation, codes) {
@@ -233,10 +240,20 @@
       });
     }
 
-    function observationTime(observation) {
+    function effectiveObservationDate(observation) {
       var period = observation.effectivePeriod || {};
-      return Date.parse(observation.effectiveDateTime || observation.effectiveInstant
-        || period.end || period.start || observation.issued) || 0;
+      return observation.effectiveDateTime || observation.effectiveInstant || period.end || period.start;
+    }
+
+    function observationTime(observation) {
+      return Date.parse(effectiveObservationDate(observation) || observation.issued) || 0;
+    }
+
+    function observationDateLabel(observation) {
+      var effective = effectiveObservationDate(observation);
+      if (effective) return effective.split("T")[0];
+      if (observation.issued) return "Issued " + observation.issued.split("T")[0];
+      return "Date not recorded";
     }
 
     function observationValue(observation, decimalPlaces) {
@@ -277,6 +294,8 @@
         document.getElementById(id).textContent = value || "Not recorded";
       }
       show("patient-height", heightCodes);
+      show("patient-weight", weightCodes);
+      show("patient-bmi", bmiCodes);
       show("risk-glucose", glucoseCodes);
       show("risk-smoking", smokingCodes);
       show("risk-bmi", bmiCodes);
