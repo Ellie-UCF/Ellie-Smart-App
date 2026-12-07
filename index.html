@@ -34,7 +34,11 @@
     }
     .patient-card, .share-card, #signed-out { margin-top: 1rem; }
     .patient-card { border-inline-start: .3rem solid #7054be; }
-    #identity { margin: 0; }
+    .patient-details { margin: 0; }
+    .patient-details div { display: grid; grid-template-columns: 4rem minmax(0, 1fr); gap: .75rem; padding-block: .35rem; }
+    .patient-details div + div { border-top: 1px solid #dce0f3; }
+    .patient-details dt { font-weight: 650; }
+    .patient-details dd { margin: 0; }
     .summary-grid { display: grid; gap: .85rem; margin-top: .85rem; }
     @media (min-width: 40rem) {
       .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -78,7 +82,12 @@
     <section id="record" hidden>
       <div class="card patient-card">
         <h2>Patient</h2>
-        <p id="identity"></p>
+        <dl class="patient-details">
+          <div><dt>Name</dt><dd id="patient-name"></dd></div>
+          <div><dt>Sex</dt><dd id="patient-sex"></dd></div>
+          <div><dt>DOB</dt><dd id="patient-dob"></dd></div>
+          <div><dt>Age</dt><dd id="patient-age"></dd></div>
+        </dl>
       </div>
 
       <div class="summary-grid">
@@ -180,12 +189,11 @@
       document.getElementById("signed-out").hidden = true;
       document.getElementById("record").hidden = false;
       var patient = data.patient;
-      document.getElementById("identity").textContent = [
-        formatName(patient),
-        patient.gender || "gender not recorded",
-        patient.birthDate || "birth date not recorded",
-        formatAge(patient.birthDate)
-      ].join(" · ");
+      var sex = patient.gender;
+      document.getElementById("patient-name").textContent = formatName(patient);
+      document.getElementById("patient-sex").textContent = sex ? sex.charAt(0).toUpperCase() + sex.slice(1) : "Not recorded";
+      document.getElementById("patient-dob").textContent = patient.birthDate || "Not recorded";
+      document.getElementById("patient-age").textContent = formatAge(patient.birthDate);
       fillList("problems", data.problems, function (item) { return codeText(item.code); });
       fillList("allergies", data.allergies, function (item) { return codeText(item.code); });
       fillList("medications", data.medications, medicationName);
@@ -357,7 +365,8 @@
     }
 
     function formatAge(birthDate) {
-      if (!birthDate) return "age not recorded";
+      if (!birthDate) return "Not recorded";
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(birthDate)) return "Unavailable";
       var parts = birthDate.split("-");
       var year = Number(parts[0]);
       var month = Number(parts[1] || 1) - 1;
@@ -365,7 +374,7 @@
       var today = new Date();
       var age = today.getFullYear() - year;
       if (today.getMonth() < month || (today.getMonth() === month && today.getDate() < day)) age -= 1;
-      return age + " years";
+      return age >= 0 ? age + (age === 1 ? " year" : " years") : "Unavailable";
     }
 
     function base64url(value) {
