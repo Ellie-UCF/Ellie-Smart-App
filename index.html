@@ -93,6 +93,17 @@
         </dl>
       </div>
 
+      <section class="card risk-card" aria-labelledby="recent-heading">
+        <h2 id="recent-heading">Recent results</h2>
+        <p id="recent-status" role="status">Loading results…</p>
+        <dl class="patient-details">
+          <div><dt>Height</dt><dd id="recent-height">Pending</dd></div>
+          <div><dt>Blood pressure</dt><dd id="recent-bp">Pending</dd></div>
+          <div><dt>HDL</dt><dd id="recent-hdl">Pending</dd></div>
+          <div><dt>LDL</dt><dd id="recent-ldl">Pending</dd></div>
+        </dl>
+      </section>
+
       <section class="card risk-card">
         <h2>Type 2 diabetes risk factors</h2>
         <dl class="patient-details">
@@ -131,7 +142,7 @@
       <section class="card share-card">
         <h2>SMART Health Link</h2>
         <p class="muted">Creates a SMART Health Link and hosts the encrypted summary on the public SHL demo server so you can scan right away.</p>
-        <p><button id="share" type="button">Create health link</button></p>
+        <p><button id="share" type="button" disabled>Create health link</button></p>
         <p id="share-status" class="muted"></p>
         <textarea id="share-link" hidden readonly></textarea>
         <p id="qr" aria-label="QR code for the SMART Health Link"></p>
@@ -146,19 +157,22 @@
     var params = new URLSearchParams(location.search);
     var cameBackFromAuth = params.has("code") || params.has("error") || params.has("state");
     var summary = null;
+    var authorized = false;
     var glucoseCodes = ["2345-7", "2339-0", "41653-7", "14743-9", "1558-6", "1557-8"];
     var bloodPressureCodes = ["85354-9", "55284-4", "35094-2", "8480-6", "8462-4"];
     var smokingCodes = ["72166-2", "11367-0"];
     var bmiCodes = ["39156-5"];
     var heightCodes = ["8302-2"];
     var weightCodes = ["29463-7", "3141-9"];
-    var observationCodes = glucoseCodes.concat(bloodPressureCodes, smokingCodes, bmiCodes, heightCodes, weightCodes);
+    var hdlCodes = ["2085-9"];
+    var ldlCodes = ["13457-7"];
+    var observationCodes = glucoseCodes.concat(bloodPressureCodes, smokingCodes, bmiCodes, heightCodes, weightCodes, hdlCodes, ldlCodes);
 
     FHIR.oauth2.ready()
       .then(loadSummary)
       .then(showSummary)
       .catch(function (error) {
-        if (cameBackFromAuth) showError(error);
+        if (cameBackFromAuth || authorized) showError(error);
       });
 
     document.getElementById("sign-out").addEventListener("click", function (event) {
@@ -176,20 +190,28 @@
     // The sandbox does not implement Patient/$summary. These reads are the
     // sections of an International Patient Summary, scoped to the signed-in patient.
     function loadSummary(client) {
+      authorized = true;
       var id = client.patient.id;
       if (!id) throw new Error("No patient was selected. Start a new sign-in.");
       return Promise.all([
-        client.patient.read(),
+        client.patient.read().then(function (patient) {
+          if (!patient || patient.id !== id) {
+            throw new Error("The returned patient does not match this sign-in. Start a new sign-in.");
+          }
+          showPatientIdentity(patient);
+          return patient;
+        }),
         search(client, "Condition", id),
         search(client, "AllergyIntolerance", id),
         search(client, "MedicationRequest", id),
         search(client, "Immunization", id),
         search(client, "Observation", id),
-        search(client, "Observation", id, "&code=" + encodeURIComponent(observationCodes.join(",")))
+        searchRecentObservations(client, id).then(function (observations) {
+          return { observations: observations, failed: false };
+        }, function () {
+          return { observations: [], failed: true };
+        })
       ]).then(function (rows) {
-        if (!rows[0] || rows[0].id !== id) {
-          throw new Error("The returned patient does not match this sign-in. Start a new sign-in.");
-        }
         summary = {
           patient: rows[0],
           problems: rows[1],
@@ -197,7 +219,8 @@
           medications: rows[3],
           immunizations: rows[4],
           results: rows[5],
-          riskObservations: rows[6].concat(rows[5])
+          riskObservations: rows[6].observations.concat(rows[5]),
+          recentSearchFailed: rows[6].failed
         };
         return summary;
       });
@@ -211,15 +234,27 @@
         .catch(function () { return []; });
     }
 
-    function showSummary(data) {
+    // Read matching Observation records across pages for this authorized patient.
+    function searchRecentObservations(client, patientId) {
+      var query = "Observation?patient=" + encodeURIComponent(patientId)
+        + "&code=" + encodeURIComponent(observationCodes.join(","));
+      return client.request(query, { flat: true, pageLimit: 0 });
+    }
+
+    // Show demographics as soon as the Patient resource loads, while results are pending.
+    function showPatientIdentity(patient) {
       document.getElementById("signed-out").hidden = true;
       document.getElementById("record").hidden = false;
-      var patient = data.patient;
       var sex = patient.gender;
       document.getElementById("patient-name").textContent = formatName(patient);
       document.getElementById("patient-sex").textContent = sex ? sex.charAt(0).toUpperCase() + sex.slice(1) : "Not recorded";
       document.getElementById("patient-dob").textContent = patient.birthDate || "Not recorded";
       document.getElementById("patient-age").textContent = formatAge(patient.birthDate);
+    }
+
+    function showSummary(data) {
+      document.getElementById("share").disabled = false;
+      showRecentResults(data.riskObservations, data.recentSearchFailed);
       fillList("problems", data.problems, function (item) { return codeText(item.code); });
       fillList("allergies", data.allergies, function (item) { return codeText(item.code); });
       fillList("medications", data.medications, medicationName);
@@ -281,6 +316,65 @@
       }
       return [systolic && observationValue(systolic, 0), diastolic && observationValue(diastolic, 0)]
         .filter(Boolean).join(" / ") || observationValue(observation, 0);
+    }
+
+    // Prefer a complete blood pressure panel, then pair standalone values with the same measurement time.
+    function recentBloodPressure(observations) {
+      var panels = observations.filter(function (item) {
+        return hasCode(item, ["85354-9", "55284-4", "35094-2"]);
+      });
+      var panel = panels.find(function (item) { return /^\d+\/\d+/.test(pressureValue(item)); });
+      if (panel) return { observation: panel, value: pressureValue(panel) };
+
+      var systolics = observations.filter(function (item) { return hasCode(item, ["8480-6"]); });
+      var diastolics = observations.filter(function (item) { return hasCode(item, ["8462-4"]); });
+      for (var systolic of systolics) {
+        var measuredAt = effectiveObservationDate(systolic);
+        var time = Date.parse(measuredAt);
+        if (!measuredAt || !measuredAt.includes("T") || !Number.isFinite(time)) continue;
+        var diastolic = diastolics.find(function (item) {
+          var otherDate = effectiveObservationDate(item);
+          var encounter = systolic.encounter && systolic.encounter.reference;
+          var otherEncounter = item.encounter && item.encounter.reference;
+          return otherDate && otherDate.includes("T") && Date.parse(otherDate) === time
+            && (!encounter || !otherEncounter || encounter === otherEncounter);
+        });
+        if (!diastolic) continue;
+        var value = pressureValue({ component: [systolic, diastolic] });
+        if (/^\d+\/\d+/.test(value)) return { observation: systolic, value: value };
+      }
+      return null;
+    }
+
+    // Render the latest usable measurements and their dates beside the patient identity.
+    function showRecentResults(observations, failed) {
+      var byDate = observations.filter(function (item) {
+        return item.status !== "entered-in-error" && item.status !== "cancelled";
+      }).sort(function (a, b) { return observationTime(b) - observationTime(a); });
+      var rows = [
+        ["recent-height", heightCodes], ["recent-bp", bloodPressureCodes],
+        ["recent-hdl", hdlCodes], ["recent-ldl", ldlCodes]
+      ];
+      rows.forEach(function (row) {
+        var reading = row[0] === "recent-bp" ? recentBloodPressure(byDate) : null;
+        if (row[0] !== "recent-bp") {
+          var item = byDate.find(function (observation) {
+            return hasCode(observation, row[1]) && observation.valueQuantity
+              && typeof observation.valueQuantity.value === "number";
+          });
+          if (item) reading = { observation: item, value: observationValue(item) };
+        }
+        document.getElementById(row[0]).textContent = reading
+          ? reading.value + " · " + observationDateLabel(reading.observation)
+          : failed ? "Unavailable" : "Not recorded";
+      });
+      var status = document.getElementById("recent-status");
+      var hasMatches = byDate.some(function (item) {
+        return rows.some(function (row) { return hasCode(item, row[1]); });
+      });
+      status.textContent = failed ? "Some recent results could not be loaded. Try signing in again."
+        : hasMatches ? "" : "This sandbox patient has no matching observations.";
+      status.hidden = !status.textContent;
     }
 
     function showRiskObservations(observations) {
