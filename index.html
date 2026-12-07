@@ -32,10 +32,10 @@
       border-radius: .85rem;
       overflow-wrap: anywhere;
     }
-    .patient-card, .share-card, #signed-out { margin-top: 1rem; }
+    .patient-card, .risk-card, .share-card, #signed-out { margin-top: 1rem; }
     .patient-card { border-inline-start: .3rem solid #7054be; }
     .patient-details { margin: 0; }
-    .patient-details div { display: grid; grid-template-columns: 4rem minmax(0, 1fr); gap: .75rem; padding-block: .35rem; }
+    .patient-details div { display: grid; grid-template-columns: minmax(6.5rem, 30%) minmax(0, 1fr); gap: .75rem; padding-block: .35rem; }
     .patient-details div + div { border-top: 1px solid #dce0f3; }
     .patient-details dt { font-weight: 650; }
     .patient-details dd { margin: 0; }
@@ -87,18 +87,25 @@
           <div><dt>Sex</dt><dd id="patient-sex"></dd></div>
           <div><dt>DOB</dt><dd id="patient-dob"></dd></div>
           <div><dt>Age</dt><dd id="patient-age"></dd></div>
+          <div><dt>Body Height</dt><dd id="patient-height"></dd></div>
         </dl>
       </div>
+
+      <section class="card risk-card">
+        <h2>Type 2 diabetes risk factors</h2>
+        <dl class="patient-details">
+          <div><dt>Glucose</dt><dd id="risk-glucose"></dd></div>
+          <div><dt>Blood pressure</dt><dd id="risk-bp"></dd></div>
+          <div><dt>Smoking status</dt><dd id="risk-smoking"></dd></div>
+          <div><dt>BMI</dt><dd id="risk-bmi"></dd></div>
+        </dl>
+      </section>
 
       <div class="summary-grid">
 
         <section class="card">
           <h2>Problems</h2>
           <ul id="problems"></ul>
-        </section>
-        <section class="card">
-          <h2>Allergies</h2>
-          <ul id="allergies"></ul>
         </section>
         <section class="card">
           <h2>Medications</h2>
@@ -112,6 +119,10 @@
           <h2>Results</h2>
           <ul id="results"></ul>
         </section>
+        <section class="card">
+          <h2>Allergies</h2>
+          <ul id="allergies"></ul>
+        </section>
 
       </div>
 
@@ -124,7 +135,7 @@
         <p id="qr" aria-label="QR code for the SMART Health Link"></p>
       </section>
 
-      <p><a href="./" id="sign-out">Sign out</a></p>
+      <p><a href="./launch.html">Switch patient</a> · <a href="./" id="sign-out">Sign out</a></p>
     </section>
 
     <p id="error" class="error" hidden></p>
@@ -133,6 +144,12 @@
     var params = new URLSearchParams(location.search);
     var cameBackFromAuth = params.has("code") || params.has("error") || params.has("state");
     var summary = null;
+    var glucoseCodes = ["2345-7", "2339-0", "41653-7", "14743-9", "1558-6", "1557-8"];
+    var bloodPressureCodes = ["85354-9", "55284-4", "35094-2", "8480-6", "8462-4"];
+    var smokingCodes = ["72166-2", "11367-0"];
+    var bmiCodes = ["39156-5"];
+    var heightCodes = ["8302-2"];
+    var observationCodes = glucoseCodes.concat(bloodPressureCodes, smokingCodes, bmiCodes, heightCodes);
 
     FHIR.oauth2.ready()
       .then(loadSummary)
@@ -157,28 +174,34 @@
     // sections of an International Patient Summary, scoped to the signed-in patient.
     function loadSummary(client) {
       var id = client.patient.id;
+      if (!id) throw new Error("No patient was selected. Start a new sign-in.");
       return Promise.all([
         client.patient.read(),
         search(client, "Condition", id),
         search(client, "AllergyIntolerance", id),
         search(client, "MedicationRequest", id),
         search(client, "Immunization", id),
-        search(client, "Observation", id)
+        search(client, "Observation", id),
+        search(client, "Observation", id, "&code=" + encodeURIComponent(observationCodes.join(",")))
       ]).then(function (rows) {
+        if (!rows[0] || rows[0].id !== id) {
+          throw new Error("The returned patient does not match this sign-in. Start a new sign-in.");
+        }
         summary = {
           patient: rows[0],
           problems: rows[1],
           allergies: rows[2],
           medications: rows[3],
           immunizations: rows[4],
-          results: rows[5]
+          results: rows[5],
+          riskObservations: rows[6].concat(rows[5])
         };
         return summary;
       });
     }
 
-    function search(client, type, patientId) {
-      return client.request(type + "?patient=" + encodeURIComponent(patientId) + "&_count=20")
+    function search(client, type, patientId, filters) {
+      return client.request(type + "?patient=" + encodeURIComponent(patientId) + "&_count=20" + (filters || ""))
         .then(function (bundle) {
           return ((bundle && bundle.entry) || []).map(function (entry) { return entry.resource; }).filter(Boolean);
         })
@@ -198,7 +221,75 @@
       fillList("allergies", data.allergies, function (item) { return codeText(item.code); });
       fillList("medications", data.medications, medicationName);
       fillList("immunizations", data.immunizations, function (item) { return codeText(item.vaccineCode); });
-      fillList("results", data.results, resultLine);
+      showRiskObservations(data.riskObservations);
+      fillList("results", data.results.filter(function (item) {
+        return !hasCode(item, bloodPressureCodes);
+      }), resultLine);
+    }
+
+    function hasCode(observation, codes) {
+      return ((observation.code && observation.code.coding) || []).some(function (coding) {
+        return coding.system === "http://loinc.org" && codes.includes(coding.code);
+      });
+    }
+
+    function observationTime(observation) {
+      var period = observation.effectivePeriod || {};
+      return Date.parse(observation.effectiveDateTime || observation.effectiveInstant
+        || period.end || period.start || observation.issued) || 0;
+    }
+
+    function observationValue(observation) {
+      var quantity = observation.valueQuantity;
+      if (quantity && typeof quantity.value === "number") {
+        return (quantity.comparator || "") + quantity.value.toFixed(1)
+          + (quantity.unit || quantity.code ? " " + (quantity.unit || quantity.code) : "");
+      }
+      return codeText(observation.valueCodeableConcept) || observation.valueString || "";
+    }
+
+    function pressureValue(observation) {
+      var parts = observation.component || [];
+      var systolic = parts.find(function (part) { return hasCode(part, ["8480-6"]); });
+      var diastolic = parts.find(function (part) { return hasCode(part, ["8462-4"]); });
+      var upper = systolic && systolic.valueQuantity;
+      var lower = diastolic && diastolic.valueQuantity;
+      if (upper && lower && typeof upper.value === "number" && typeof lower.value === "number") {
+        var upperUnit = upper.unit || upper.code;
+        var lowerUnit = lower.unit || lower.code;
+        if (!upperUnit || !lowerUnit || upperUnit === lowerUnit) {
+          var unit = upperUnit || lowerUnit;
+          return upper.value + "/" + lower.value + (unit ? " " + unit : "");
+        }
+      }
+      return [systolic && observationValue(systolic), diastolic && observationValue(diastolic)]
+        .filter(Boolean).join(" / ") || observationValue(observation);
+    }
+
+    function showRiskObservations(observations) {
+      var newestFirst = observations.slice().sort(function (a, b) {
+        return observationTime(b) - observationTime(a);
+      });
+      function show(id, codes, format) {
+        var value = newestFirst.filter(function (item) {
+          return hasCode(item, codes) && item.status !== "entered-in-error" && item.status !== "cancelled";
+        }).map(format || observationValue).find(Boolean);
+        document.getElementById(id).textContent = value || "Not recorded";
+      }
+      show("patient-height", heightCodes);
+      show("risk-glucose", glucoseCodes);
+      show("risk-smoking", smokingCodes);
+      show("risk-bmi", bmiCodes);
+      show("risk-bp", bloodPressureCodes, function (observation) {
+        if (hasCode(observation, ["8480-6"])) return labeledPressure("Systolic", observation);
+        if (hasCode(observation, ["8462-4"])) return labeledPressure("Diastolic", observation);
+        return pressureValue(observation);
+      });
+    }
+
+    function labeledPressure(label, observation) {
+      var value = observationValue(observation);
+      return value ? label + " " + value : "";
     }
 
     function fillList(id, items, label) {
