@@ -239,10 +239,10 @@
         || period.end || period.start || observation.issued) || 0;
     }
 
-    function observationValue(observation) {
+    function observationValue(observation, decimalPlaces) {
       var quantity = observation.valueQuantity;
       if (quantity && typeof quantity.value === "number") {
-        return (quantity.comparator || "") + quantity.value.toFixed(1)
+        return (quantity.comparator || "") + quantity.value.toFixed(decimalPlaces === undefined ? 1 : decimalPlaces)
           + (quantity.unit || quantity.code ? " " + (quantity.unit || quantity.code) : "");
       }
       return codeText(observation.valueCodeableConcept) || observation.valueString || "";
@@ -259,11 +259,11 @@
         var lowerUnit = lower.unit || lower.code;
         if (!upperUnit || !lowerUnit || upperUnit === lowerUnit) {
           var unit = upperUnit || lowerUnit;
-          return upper.value + "/" + lower.value + (unit ? " " + unit : "");
+          return upper.value.toFixed(0) + "/" + lower.value.toFixed(0) + (unit ? " " + unit : "");
         }
       }
-      return [systolic && observationValue(systolic), diastolic && observationValue(diastolic)]
-        .filter(Boolean).join(" / ") || observationValue(observation);
+      return [systolic && observationValue(systolic, 0), diastolic && observationValue(diastolic, 0)]
+        .filter(Boolean).join(" / ") || observationValue(observation, 0);
     }
 
     function showRiskObservations(observations) {
@@ -273,7 +273,7 @@
       function show(id, codes, format) {
         var value = newestFirst.filter(function (item) {
           return hasCode(item, codes) && item.status !== "entered-in-error" && item.status !== "cancelled";
-        }).map(format || observationValue).find(Boolean);
+        }).map(function (item) { return format ? format(item) : observationValue(item); }).find(Boolean);
         document.getElementById(id).textContent = value || "Not recorded";
       }
       show("patient-height", heightCodes);
@@ -288,7 +288,7 @@
     }
 
     function labeledPressure(label, observation) {
-      var value = observationValue(observation);
+      var value = observationValue(observation, 0);
       return value ? label + " " + value : "";
     }
 
