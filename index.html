@@ -10,30 +10,30 @@
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      background: #f2f6f6;
-      color: #19333a;
+      background: #f4f5fc;
+      color: #202744;
       font: 1rem/1.55 system-ui, sans-serif;
     }
     main { width: min(100% - 2rem, 56rem); margin: 2rem auto; }
     .page-header {
       padding: 1.6rem clamp(1rem, 4vw, 2rem);
       border-radius: 1rem;
-      background: #124c50;
+      background: #343577;
       color: white;
     }
-    .app-name { margin: 0; color: #c6eddf; font-weight: 650; }
+    .app-name { margin: 0; color: #dedcff; font-weight: 650; }
     h1 { margin: .25rem 0 0; font-size: clamp(1.8rem, 5vw, 2.5rem); line-height: 1.15; }
     h2 { margin: 0 0 .5rem; font-size: 1.15rem; }
     .card {
       min-width: 0;
       padding: 1.15rem 1.3rem;
       background: white;
-      border: 1px solid #d6e3e2;
+      border: 1px solid #dce0f3;
       border-radius: .85rem;
       overflow-wrap: anywhere;
     }
     .patient-card, .share-card, #signed-out { margin-top: 1rem; }
-    .patient-card { border-inline-start: .3rem solid #208377; }
+    .patient-card { border-inline-start: .3rem solid #7054be; }
     #identity { margin: 0; }
     .summary-grid { display: grid; gap: .85rem; margin-top: .85rem; }
     @media (min-width: 40rem) {
@@ -42,21 +42,21 @@
     }
     ul { margin: 0; padding-inline-start: 1.2rem; }
     li + li { margin-top: .35rem; }
-    a { color: #075d55; text-underline-offset: .2em; }
+    a { color: #4844a5; text-underline-offset: .2em; }
     button, textarea { font: inherit; }
     button {
       padding: .65rem 1rem;
       border: 0;
       border-radius: .5rem;
-      background: #075d55;
+      background: #4844a5;
       color: white;
       font-weight: 650;
       cursor: pointer;
     }
-    :is(a, button, textarea):focus-visible { outline: 3px solid #258879; outline-offset: 3px; }
+    :is(a, button, textarea):focus-visible { outline: 3px solid #674abb; outline-offset: 3px; }
     textarea { width: 100%; min-height: 6rem; }
     .error { color: #8a1f1f; }
-    .muted { color: #456068; }
+    .muted { color: #4f5778; }
     #qr { display: none; margin-top: .75rem; overflow-x: auto; }
   </style>
 </head>
