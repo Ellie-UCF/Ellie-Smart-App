@@ -145,7 +145,7 @@
           <p id="results-empty" hidden>None recorded</p>
           <table id="results-table" class="results-table" aria-labelledby="results-heading">
             <thead>
-              <tr><th scope="col">Measurement</th><th scope="col">Value</th><th scope="col">Date</th></tr>
+              <tr><th scope="col">Date</th><th scope="col">Value</th><th scope="col">Measurement</th></tr>
             </thead>
             <tbody id="results"></tbody>
           </table>
@@ -572,9 +572,9 @@
         var name = document.createElement("th");
         name.scope = "row";
         name.textContent = codeText(item.code) || "Result";
-        row.appendChild(name);
-        row.insertCell().textContent = observationValue(item) || "Not recorded";
         row.insertCell().textContent = observationDateLabel(item);
+        row.insertCell().textContent = observationValue(item) || "Not recorded";
+        row.appendChild(name);
       });
     }
 
