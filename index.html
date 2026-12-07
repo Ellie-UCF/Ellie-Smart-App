@@ -128,9 +128,15 @@
           <h2>Problems</h2>
           <ul id="problems"></ul>
         </section>
-        <section class="card">
-          <h2>Medications</h2>
-          <ul id="medications"></ul>
+        <section class="card results-card">
+          <h2 id="medications-heading">Medications</h2>
+          <p id="medications-empty" hidden>None recorded</p>
+          <table id="medications-table" class="results-table" aria-labelledby="medications-heading">
+            <thead>
+              <tr><th scope="col">Date started</th><th scope="col">Dosage</th><th scope="col">Medication</th></tr>
+            </thead>
+            <tbody id="medications"></tbody>
+          </table>
         </section>
         <section class="card results-card">
           <h2 id="immunizations-heading">Immunizations</h2>
@@ -277,7 +283,7 @@
       showRecentResults(data.riskObservations, data.recentSearchFailed);
       fillList("problems", data.problems, function (item) { return codeText(item.code); });
       fillList("allergies", data.allergies, function (item) { return codeText(item.code); });
-      fillList("medications", data.medications, medicationName);
+      showMedications(data.medications);
       showImmunizations(data.immunizations);
       showRiskObservations(data.riskObservations);
       showResultHistory(data.results);
@@ -572,6 +578,45 @@
       if (codeable.text) return codeable.text;
       var coding = (codeable.coding || [])[0];
       return (coding && (coding.display || coding.code)) || "";
+    }
+
+    // Keep the prescribed schedule and order dates distinct in the medication list.
+    function showMedications(items) {
+      var body = document.getElementById("medications");
+      body.textContent = "";
+      document.getElementById("medications-table").hidden = items.length === 0;
+      document.getElementById("medications-empty").hidden = items.length > 0;
+      items.forEach(function (item) {
+        var instructions = item.dosageInstruction || [];
+        var starts = instructions.map(function (instruction) {
+          var repeat = instruction.timing && instruction.timing.repeat;
+          return repeat && repeat.boundsPeriod && repeat.boundsPeriod.start;
+        }).filter(Boolean).sort();
+        var row = body.insertRow();
+        row.insertCell().textContent = starts.length ? starts[0].split("T")[0] + " (scheduled)"
+          : item.authoredOn ? item.authoredOn.split("T")[0] + " (ordered)" : "Date not recorded";
+        row.insertCell().textContent = instructions.map(medicationDosage).filter(Boolean).join("; ") || "Not recorded";
+        var name = document.createElement("th");
+        name.scope = "row";
+        name.textContent = medicationName(item);
+        row.appendChild(name);
+      });
+    }
+
+    // Prefer the prescribed dose quantities, with the written directions as a fallback.
+    function medicationDosage(instruction) {
+      return (instruction.doseAndRate || []).map(function (entry) {
+        if (entry.doseQuantity) return doseQuantityText(entry.doseQuantity);
+        if (entry.doseRange) {
+          return [entry.doseRange.low, entry.doseRange.high].filter(Boolean).map(doseQuantityText).filter(Boolean).join("–");
+        }
+        return "";
+      }).filter(Boolean).join(" / ") || instruction.text || "";
+    }
+
+    function doseQuantityText(quantity) {
+      var unit = quantity.unit || quantity.code;
+      return quantity.value == null ? "" : (quantity.comparator || "") + quantity.value + (unit ? " " + unit : "");
     }
 
     function medicationName(resource) {
