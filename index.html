@@ -44,6 +44,14 @@
       .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .results-card { grid-column: 1 / -1; }
     }
+    .results-table { width: 100%; border-collapse: collapse; text-align: left; }
+    .results-table th, .results-table td { padding: .55rem .5rem; vertical-align: top; }
+    .results-table thead { background: #f4f5fc; }
+    .results-table tbody tr + tr { border-top: 1px solid #dce0f3; }
+    .results-table th[scope="row"] { font-weight: 550; }
+    @media (max-width: 30rem) {
+      .results-table th, .results-table td { padding-inline: .3rem; font-size: .875rem; }
+    }
     ul { margin: 0; padding-inline-start: 1.2rem; }
     li + li { margin-top: .35rem; }
     a { color: #4844a5; text-underline-offset: .2em; }
@@ -128,13 +136,19 @@
           <h2>Immunizations</h2>
           <ul id="immunizations"></ul>
         </section>
-        <section class="card results-card">
-          <h2>Results</h2>
-          <ul id="results"></ul>
-        </section>
         <section class="card">
           <h2>Allergies</h2>
           <ul id="allergies"></ul>
+        </section>
+        <section class="card results-card">
+          <h2 id="results-heading">Results</h2>
+          <p id="results-empty" hidden>None recorded</p>
+          <table id="results-table" class="results-table" aria-labelledby="results-heading">
+            <thead>
+              <tr><th scope="col">Measurement</th><th scope="col">Value</th><th scope="col">Date</th></tr>
+            </thead>
+            <tbody id="results"></tbody>
+          </table>
         </section>
 
       </div>
@@ -260,13 +274,7 @@
       fillList("medications", data.medications, medicationName);
       fillList("immunizations", data.immunizations, function (item) { return codeText(item.vaccineCode); });
       showRiskObservations(data.riskObservations);
-      fillList("results", data.results.filter(function (item) {
-        return !hasCode(item, bloodPressureCodes);
-      }).sort(function (a, b) {
-        return observationTime(b) - observationTime(a);
-      }), function (item) {
-        return resultLine(item) + " · " + observationDateLabel(item);
-      });
+      showResultHistory(data.results);
     }
 
     function hasCode(observation, codes) {
@@ -548,15 +556,26 @@
         || "Medication";
     }
 
-    function resultLine(resource) {
-      var name = codeText(resource.code) || "Result";
-      var quantity = resource.valueQuantity;
-      if (quantity && quantity.value != null) {
-        var value = typeof quantity.value === "number" ? quantity.value.toFixed(1) : quantity.value;
-        return name + ": " + value + (quantity.unit ? " " + quantity.unit : "");
-      }
-      if (resource.valueString) return name + ": " + resource.valueString;
-      return name;
+    // Show the observation history newest first with separate value and date columns.
+    function showResultHistory(results) {
+      var rows = results.filter(function (item) {
+        return !hasCode(item, bloodPressureCodes);
+      }).sort(function (a, b) {
+        return observationTime(b) - observationTime(a);
+      });
+      var body = document.getElementById("results");
+      body.textContent = "";
+      document.getElementById("results-table").hidden = rows.length === 0;
+      document.getElementById("results-empty").hidden = rows.length > 0;
+      rows.forEach(function (item) {
+        var row = body.insertRow();
+        var name = document.createElement("th");
+        name.scope = "row";
+        name.textContent = codeText(item.code) || "Result";
+        row.appendChild(name);
+        row.insertCell().textContent = observationValue(item) || "Not recorded";
+        row.insertCell().textContent = observationDateLabel(item);
+      });
     }
 
     function formatName(patient) {
