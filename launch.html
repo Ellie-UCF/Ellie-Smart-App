@@ -31,6 +31,10 @@
 
     // authorize() redirects the browser. Code after it does not run
     // unless the sandbox cannot be reached.
+    var previousState = sessionStorage.getItem("SMART_KEY");
+    if (previousState) sessionStorage.removeItem(previousState);
+    sessionStorage.removeItem("SMART_KEY");
+
     FHIR.oauth2.authorize({
       // Public client. The sandbox does not require a registered secret.
       clientId: "my_web_app",
