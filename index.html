@@ -100,7 +100,12 @@
     @media (min-width: 68rem) {
       .screening-workspace { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
     }
-    #screening-title { text-align: center; }
+    .screening-panel {
+      background: linear-gradient(145deg, #e7f8f6, #f7f9ff 54%, #eee8fb);
+      border-color: #ccd8ec;
+      box-shadow: 0 .3rem .9rem #34357714;
+    }
+    #screening-title { text-align: center; color: #343577; }
     .screening-panel .layout { display: grid; gap: 1.2rem; }
     @media (min-width: 80rem) {
       .screening-panel .layout { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; }
