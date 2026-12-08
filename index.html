@@ -14,7 +14,7 @@
       color: #202744;
       font: 1rem/1.55 system-ui, sans-serif;
     }
-    main { width: min(100% - 2rem, 56rem); margin: 2rem auto; }
+    main { width: min(100% - 2rem, 88rem); margin: 2rem auto; }
     .page-header {
       padding: 1.6rem clamp(1rem, 4vw, 2rem);
       border-radius: 1rem;
@@ -70,6 +70,28 @@
     .error { color: #8a1f1f; }
     .muted { color: #4f5778; }
     #qr { display: none; margin-top: .75rem; overflow-x: auto; }
+    .screening-workspace { display: grid; gap: 1.1rem; align-items: start; }
+    @media (min-width: 68rem) {
+      .screening-workspace { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+    }
+    .screening-panel .layout { display: grid; gap: 1.2rem; }
+    @media (min-width: 80rem) {
+      .screening-panel .layout { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; }
+    }
+    #screening label { display: block; font-weight: 600; margin-bottom: .65rem; }
+    #screening input, #screening select {
+      display: block; width: 100%; padding: .45rem; margin-top: .2rem;
+      border: 1px solid #677196; border-radius: .35rem; background: white; color: inherit; font: inherit;
+    }
+    .screening-result { padding: 1rem; background: #f4f5fc; border-radius: .7rem; }
+    .screening-result .arc::after { background: #f4f5fc; }
+    #ethnicity-help { margin-top: -.4rem; font-size: .9rem; }
+  .gauge { position: relative; width: min(100%, 18rem); aspect-ratio: 2 / 1; overflow: hidden; margin: 1rem auto .3rem; }
+  .arc { position: absolute; inset: 0 0 auto; aspect-ratio: 1; border-radius: 50%; background: conic-gradient(from 270deg, #6879cb 0deg 90deg, #7547ab 90deg 180deg, transparent 180deg); }
+  .arc::after { content: ""; position: absolute; inset: 15%; background: white; border-radius: 50%; }
+  .needle { position: absolute; bottom: 0; left: 50%; width: 42%; height: .3rem; background: #202744; transform-origin: left center; transform: rotate(var(--angle, 180deg)); border-radius: 1rem; }
+  .ticks { display: flex; justify-content: space-between; max-width: 18rem; margin: auto; font-weight: 600; }
+  #score { display: block; font-weight: 700; margin-top: 1rem; }
   </style>
 </head>
 <body>
@@ -88,6 +110,8 @@
     </section>
 
     <section id="record" hidden>
+      <div class="screening-workspace">
+      <div>
       <div class="card patient-card">
         <h2>Patient</h2>
         <dl class="patient-details">
@@ -121,6 +145,44 @@
           <div><dt>BMI</dt><dd id="risk-bmi"></dd></div>
         </dl>
       </section>
+
+      </div>
+      <section class="card risk-card screening-panel" aria-labelledby="screening-title">
+        <h2 id="screening-title">Prediabetes screening dial</h2>
+        <p>Enter your answers to calculate a screening score. You can use the patient summary as a reference.</p>
+        <div class="layout">
+    <form id="screening">
+      <label>Age in years<input name="age" type="number" min="18" step="1" required></label>
+      <label>BMI (kg/m²)<input name="bmi" type="number" min="0.1" step="any" required></label>
+      <label>What race or ethnicity best describes you?
+        <select name="ethnicity" aria-describedby="ethnicity-help" required>
+          <option value="">Select</option>
+          <option value="white">White/Caucasian</option>
+          <option value="american-indian-alaska-native">American Indian or Alaska Native</option>
+          <option value="asian-american">Asian American</option>
+          <option value="black">Black or African American</option>
+          <option value="hispanic-latino">Hispanic or Latino</option>
+          <option value="native-hawaiian-pacific-islander">Native Hawaiian or Other Pacific Islander</option>
+          <option value="other">Other</option>
+        </select>
+      </label>
+      <p id="ethnicity-help">This answer helps select the BMI threshold used in the screening score.</p>
+      <label>Which category applies?<select name="category" required><option value="">Select</option><option value="1">Man</option><option value="0">Woman without a history of gestational diabetes</option><option value="1">Woman with a history of gestational diabetes</option></select></label>
+      <label>Diabetes in a parent or sibling?<select name="family" required><option value="">Select</option><option value="1">Yes</option><option value="0">No</option></select></label>
+      <label>Ever diagnosed with high blood pressure?<select name="pressure" required><option value="">Select</option><option value="1">Yes</option><option value="0">No</option></select></label>
+      <label>Are you physically active?<select name="activity" required><option value="">Select</option><option value="0">Yes</option><option value="1">No</option></select></label>
+      <button>Show screening score</button>
+    </form>
+    <section class="screening-result" aria-label="Screening result">
+      <div class="gauge" aria-hidden="true"><div class="arc"></div><div class="needle" id="needle" hidden></div></div>
+      <div class="ticks" aria-hidden="true"><span>0</span><span>5</span><span>10</span></div>
+      <output id="score" aria-live="polite">Complete all fields to see a score.</output>
+      <p>Five points is the screening cutoff. This score indicates whether screening risk is elevated.</p>
+      <a href="https://www.cdc.gov/diabetes/widgets/risktest/how-your-test-is-scored.html">CDC scoring rules</a>
+    </section>
+        </div>
+      </section>
+      </div>
 
       <div class="summary-grid">
 
@@ -681,6 +743,33 @@
       node.hidden = false;
       node.textContent = (error && error.message) || String(error);
     }
+  // Future clinical prefills can populate the named form fields before the patient confirms their answers.
+  function screeningScore(age, bmi, asian, category, family, pressure, activity) {
+    const agePoints = age >= 60 ? 3 : age >= 50 ? 2 : age >= 40 ? 1 : 0;
+    const bmiPoints = bmi >= 40 ? 3 : bmi >= 30 ? 2 : bmi >= (asian ? 23 : 25) ? 1 : 0;
+    return agePoints + bmiPoints + category + family + pressure + activity;
+  }
+
+  const form = document.getElementById("screening");
+  const output = document.getElementById("score");
+  const needle = document.getElementById("needle");
+
+  form.addEventListener("input", () => {
+    needle.hidden = true;
+    output.textContent = form.checkValidity() ? "Select Show screening score." : "Complete all fields to see a score.";
+  });
+
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    const answers = new FormData(form);
+    const [age, bmi, category, family, pressure, activity] =
+      ["age", "bmi", "category", "family", "pressure", "activity"].map(name => Number(answers.get(name)));
+    const asian = answers.get("ethnicity") === "asian-american";
+    const score = screeningScore(age, bmi, asian, category, family, pressure, activity);
+    needle.style.setProperty("--angle", (180 + score * 18) + "deg");
+    needle.hidden = false;
+    output.textContent = score + " of 10 points · " + (score >= 5 ? "Elevated screening risk" : "Below the screening cutoff");
+  });
   </script>
 </body>
 </html>
