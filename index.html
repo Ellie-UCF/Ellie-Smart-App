@@ -70,6 +70,14 @@
     .error { color: #8a1f1f; }
     .muted { color: #4f5778; }
     #qr { display: none; margin-top: .75rem; overflow-x: auto; }
+    .patient-overview { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: .6rem 1rem; margin: 0; }
+    .patient-overview dt { color: #4f5778; font-size: .85rem; }
+    .patient-overview dd { margin: .1rem 0 0; font-weight: 650; }
+    .measurement-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; margin: .65rem 0 0; }
+    .measurement-tiles > div { padding: .65rem .75rem; border: 1px solid #d9e3ef; background: #f1f8fa; border-radius: .65rem; }
+    .measurement-tiles dt { color: #32586c; font-size: .9rem; }
+    .measurement-tiles dd { margin: .15rem 0 0; font-size: clamp(1rem, 2vw, 1.35rem); font-weight: 700; }
+    .gauge-key { display: flex; justify-content: space-between; gap: .75rem; margin: .5rem 0 0; font-size: .85rem; }
     .screening-workspace { display: grid; gap: 1.1rem; align-items: start; }
     @media (min-width: 68rem) {
       .screening-workspace { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
@@ -87,7 +95,7 @@
     .screening-result .arc::after { background: #f4f5fc; }
     #ethnicity-help { margin-top: -.4rem; font-size: .9rem; }
   .gauge { position: relative; width: min(100%, 18rem); aspect-ratio: 2 / 1; margin: 1rem auto .3rem; }
-  .arc { position: absolute; inset: 0 0 auto; aspect-ratio: 1; border-radius: 50%; clip-path: inset(0 0 50%); background: conic-gradient(from 270deg, #6879cb 0deg 90deg, #7547ab 90deg 180deg, transparent 180deg); }
+  .arc { position: absolute; inset: 0 0 auto; aspect-ratio: 1; border-radius: 50%; clip-path: inset(0 0 50%); background: conic-gradient(from 270deg, #53a679 0deg, #e8c54e 90deg, #f3a244 90deg, #ce5264 180deg, transparent 180deg); }
   .arc::after { content: ""; position: absolute; inset: 15%; background: white; border-radius: 50%; }
   .needle { position: absolute; bottom: -.4rem; left: 50%; width: 44%; height: .8rem; transform-origin: left center; transform: rotate(var(--angle, 180deg)); }
   .needle::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #bd245f, #f24d61 55%, #ffb437); clip-path: polygon(0 4%, 76% 23%, 100% 50%, 76% 77%, 0 96%); }
@@ -112,21 +120,19 @@
     </section>
 
     <section id="record" hidden>
-      <div class="screening-workspace">
-      <div>
       <div class="card patient-card">
         <h2>Patient</h2>
-        <dl class="patient-details">
+        <dl class="patient-overview">
           <div><dt>Name</dt><dd id="patient-name"></dd></div>
           <div><dt>Sex</dt><dd id="patient-sex"></dd></div>
           <div><dt>DOB</dt><dd id="patient-dob"></dd></div>
           <div><dt>Age</dt><dd id="patient-age"></dd></div>
-          <div><dt>Body Height</dt><dd id="patient-height"></dd></div>
-          <div><dt>Body Weight</dt><dd id="patient-weight"></dd></div>
-          <div><dt>BMI</dt><dd id="patient-bmi"></dd></div>
+          <div id="patient-location-row" hidden><dt>Location</dt><dd id="patient-location"></dd></div>
         </dl>
       </div>
 
+      <div class="screening-workspace">
+      <div>
       <section class="card risk-card" aria-labelledby="recent-heading">
         <h2 id="recent-heading">Recent results</h2>
         <p id="recent-status" role="status">Loading results…</p>
@@ -139,12 +145,15 @@
       </section>
 
       <section class="card risk-card">
-        <h2>Type 2 diabetes risk factors</h2>
-        <dl class="patient-details">
-          <div><dt>Glucose</dt><dd id="risk-glucose"></dd></div>
-          <div><dt>Blood pressure</dt><dd id="risk-bp"></dd></div>
-          <div><dt>Smoking status</dt><dd id="risk-smoking"></dd></div>
-          <div><dt>BMI</dt><dd id="risk-bmi"></dd></div>
+        <h2>My health measurements</h2>
+        <dl class="measurement-tiles">
+          <div><dt>Height</dt><dd id="patient-height">Loading…</dd></div>
+          <div><dt>Weight</dt><dd id="patient-weight">Loading…</dd></div>
+          <div><dt>BMI</dt><dd id="patient-bmi">Loading…</dd></div>
+          <div><dt>Blood pressure</dt><dd id="risk-bp">Loading…</dd></div>
+          <div><dt>Glucose</dt><dd id="risk-glucose">Loading…</dd></div>
+          <div><dt>A1C</dt><dd id="risk-a1c">Loading…</dd></div>
+          <div><dt>Smoking status</dt><dd id="risk-smoking">Loading…</dd></div>
         </dl>
       </section>
 
@@ -178,6 +187,7 @@
     <section class="screening-result" aria-label="Screening result">
       <div class="gauge" aria-hidden="true"><div class="arc"></div><div class="needle" id="needle" hidden></div></div>
       <div class="ticks" aria-hidden="true"><span>0</span><span>5</span><span>10</span></div>
+      <div class="gauge-key"><span>0–4 points<br>Below cutoff</span><span>5–10 points<br>Elevated screening risk</span></div>
       <output id="score" aria-live="polite">Complete all fields to see a score.</output>
       <p>Five points is the screening cutoff. This score indicates whether screening risk is elevated.</p>
       <a href="https://www.cdc.gov/diabetes/widgets/risktest/how-your-test-is-scored.html">CDC scoring rules</a>
@@ -254,9 +264,10 @@
     var bmiCodes = ["39156-5"];
     var heightCodes = ["8302-2"];
     var weightCodes = ["29463-7", "3141-9"];
+    var a1cCodes = ["4548-4", "17856-6", "59261-8"];
     var hdlCodes = ["2085-9"];
     var ldlCodes = ["13457-7"];
-    var observationCodes = glucoseCodes.concat(bloodPressureCodes, smokingCodes, bmiCodes, heightCodes, weightCodes, hdlCodes, ldlCodes);
+    var observationCodes = glucoseCodes.concat(bloodPressureCodes, smokingCodes, bmiCodes, heightCodes, weightCodes, hdlCodes, ldlCodes, a1cCodes);
 
     FHIR.oauth2.ready()
       .then(loadSummary)
@@ -340,6 +351,10 @@
       document.getElementById("patient-sex").textContent = sex ? sex.charAt(0).toUpperCase() + sex.slice(1) : "Not recorded";
       document.getElementById("patient-dob").textContent = patient.birthDate || "Not recorded";
       document.getElementById("patient-age").textContent = formatAge(patient.birthDate);
+      var address = (patient.address || []).find(function (item) { return item.city || item.state; });
+      document.getElementById("patient-location").textContent = address
+        ? [address.city, address.state].filter(Boolean).join(", ") : "";
+      document.getElementById("patient-location-row").hidden = !address;
     }
 
     function showSummary(data) {
@@ -373,6 +388,24 @@
       if (effective) return effective.split("T")[0];
       if (observation.issued) return "Issued " + observation.issued.split("T")[0];
       return "Date not recorded";
+    }
+
+    // Convert recognized height and weight units for display while leaving the FHIR values intact.
+    function heightInUsUnits(observation) {
+      var quantity = observation.valueQuantity || {};
+      var unit = (quantity.code || quantity.unit || "").toLowerCase();
+      var inchesPerUnit = {cm: 1 / 2.54, m: 100 / 2.54, mm: 1 / 25.4, "[in_i]": 1, in: 1, inch: 1, inches: 1, "[ft_i]": 12, ft: 12};
+      if (!Object.hasOwn(inchesPerUnit, unit) || !Number.isFinite(quantity.value) || quantity.value <= 0) return observationValue(observation);
+      var inches = Math.round(quantity.value * inchesPerUnit[unit]);
+      return (quantity.comparator || "") + Math.floor(inches / 12) + " ft " + (inches % 12) + " in";
+    }
+
+    function weightInUsUnits(observation) {
+      var quantity = observation.valueQuantity || {};
+      var unit = (quantity.code || quantity.unit || "").toLowerCase();
+      var poundsPerUnit = {kg: 1 / 0.45359237, g: 0.001 / 0.45359237, "[lb_av]": 1, lb: 1, lbs: 1, "[oz_av]": 1 / 16, oz: 1 / 16};
+      if (!Object.hasOwn(poundsPerUnit, unit) || !Number.isFinite(quantity.value) || quantity.value <= 0) return observationValue(observation);
+      return (quantity.comparator || "") + (quantity.value * poundsPerUnit[unit]).toFixed(1) + " lb";
     }
 
     function observationValue(observation, decimalPlaces) {
@@ -446,7 +479,7 @@
             return hasCode(observation, row[1]) && observation.valueQuantity
               && typeof observation.valueQuantity.value === "number";
           });
-          if (item) reading = { observation: item, value: observationValue(item) };
+          if (item) reading = { observation: item, value: hasCode(item, heightCodes) ? heightInUsUnits(item) : observationValue(item) };
         }
         document.getElementById(row[0]).textContent = reading
           ? reading.value + " · " + observationDateLabel(reading.observation)
@@ -471,12 +504,12 @@
         }).map(function (item) { return format ? format(item) : observationValue(item); }).find(Boolean);
         document.getElementById(id).textContent = value || "Not recorded";
       }
-      show("patient-height", heightCodes);
-      show("patient-weight", weightCodes);
+      show("patient-height", heightCodes, heightInUsUnits);
+      show("patient-weight", weightCodes, weightInUsUnits);
       show("patient-bmi", bmiCodes);
       show("risk-glucose", glucoseCodes);
       show("risk-smoking", smokingCodes);
-      show("risk-bmi", bmiCodes);
+      show("risk-a1c", a1cCodes);
       show("risk-bp", bloodPressureCodes, function (observation) {
         if (hasCode(observation, ["8480-6"])) return labeledPressure("Systolic", observation);
         if (hasCode(observation, ["8462-4"])) return labeledPressure("Diastolic", observation);
@@ -706,7 +739,8 @@
         name.scope = "row";
         name.textContent = codeText(item.code) || "Result";
         row.insertCell().textContent = observationDateLabel(item);
-        row.insertCell().textContent = observationValue(item) || "Not recorded";
+        row.insertCell().textContent = (hasCode(item, heightCodes) ? heightInUsUnits(item)
+          : hasCode(item, weightCodes) ? weightInUsUnits(item) : observationValue(item)) || "Not recorded";
         row.appendChild(name);
       });
     }
