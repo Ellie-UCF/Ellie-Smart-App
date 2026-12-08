@@ -48,6 +48,8 @@
     .results-table th, .results-table td { padding: .55rem .5rem; vertical-align: top; }
     .results-table thead { background: #f4f5fc; }
     .results-table tbody tr + tr { border-top: 1px solid #dce0f3; }
+    .compact-date-table th:first-child { width: 7.5rem; }
+    .compact-date-table th, .compact-date-table td { padding-inline: .35rem; }
     .results-table th[scope="row"] { font-weight: 550; }
     @media (max-width: 30rem) {
       .results-table th, .results-table td { padding-inline: .3rem; font-size: .875rem; }
@@ -208,18 +210,22 @@
             <tbody id="medications"></tbody>
           </table>
         </section>
-        <section class="card results-card">
-          <h2>Problems</h2>
-          <ul id="problems"></ul>
-        </section>
-        <section class="card results-card">
+        <section class="card">
           <h2 id="immunizations-heading">Immunizations</h2>
           <p id="immunizations-empty" hidden>None recorded</p>
-          <table id="immunizations-table" class="results-table" aria-labelledby="immunizations-heading">
+          <table id="immunizations-table" class="results-table compact-date-table" aria-labelledby="immunizations-heading">
             <thead>
               <tr><th scope="col">Date</th><th scope="col">Vaccine</th></tr>
             </thead>
             <tbody id="immunizations"></tbody>
+          </table>
+        </section>
+        <section class="card">
+          <h2 id="problems-heading">Problems</h2>
+          <p id="problems-empty" hidden>None recorded</p>
+          <table id="problems-table" class="results-table compact-date-table" aria-labelledby="problems-heading">
+            <thead><tr><th scope="col">Date</th><th scope="col">Problem</th></tr></thead>
+            <tbody id="problems"></tbody>
           </table>
         </section>
         <section class="card results-card">
@@ -360,7 +366,7 @@
     function showSummary(data) {
       document.getElementById("share").disabled = false;
       showRecentResults(data.riskObservations, data.recentSearchFailed);
-      fillList("problems", data.problems, function (item) { return codeText(item.code); });
+      showProblems(data.problems);
       fillList("allergies", data.allergies, function (item) { return codeText(item.code); });
       showMedications(data.medications);
       showImmunizations(data.immunizations);
@@ -537,6 +543,28 @@
         vaccine.scope = "row";
         vaccine.textContent = codeText(item.vaccineCode) || "Vaccine";
         row.appendChild(vaccine);
+      });
+    }
+
+    // Prefer the condition onset date and label the recorded date when used instead.
+    function problemDate(item) {
+      var onset = item.onsetDateTime || (item.onsetPeriod && item.onsetPeriod.start);
+      if (onset) return onset.split("T")[0];
+      return item.recordedDate ? "Recorded " + item.recordedDate.split("T")[0] : "Date not recorded";
+    }
+
+    function showProblems(items) {
+      var body = document.getElementById("problems");
+      body.textContent = "";
+      document.getElementById("problems-table").hidden = items.length === 0;
+      document.getElementById("problems-empty").hidden = items.length > 0;
+      items.forEach(function (item) {
+        var row = body.insertRow();
+        row.insertCell().textContent = problemDate(item);
+        var name = document.createElement("th");
+        name.scope = "row";
+        name.textContent = codeText(item.code) || "Problem";
+        row.appendChild(name);
       });
     }
 
