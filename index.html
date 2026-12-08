@@ -179,7 +179,7 @@
       </div>
       <section class="card risk-card screening-panel" aria-labelledby="screening-title">
         <h2 id="screening-title">Prediabetes screening dial</h2>
-        <p>Enter your answers to calculate a screening score. You can use the patient summary as a reference.</p>
+        <p>Review age and BMI if filled from your chart, then answer the remaining questions.</p>
         <div class="layout">
     <form id="screening">
       <label>Age in years<input name="age" type="number" min="18" step="1" required></label>
@@ -387,7 +387,7 @@
       fillList("allergies", data.allergies, function (item) { return codeText(item.code); });
       showMedications(data.medications);
       showImmunizations(data.immunizations);
-      showRiskObservations(data.riskObservations);
+      showRiskObservations(data.riskObservations, data.patient.birthDate);
       showResultHistory(data.results);
     }
 
@@ -517,7 +517,7 @@
       status.hidden = !status.textContent;
     }
 
-    function showRiskObservations(observations) {
+    function showRiskObservations(observations, birthDate) {
       var newestFirst = observations.slice().sort(function (a, b) {
         return observationTime(b) - observationTime(a);
       });
@@ -529,7 +529,12 @@
       }
       show("patient-height", heightCodes, heightInUsUnits);
       show("patient-weight", weightCodes, weightInUsUnits);
-      show("patient-bmi", bmiCodes);
+      var bmiReading = newestFirst.find(function (item) {
+        return hasCode(item, bmiCodes) && item.status !== "entered-in-error"
+          && item.status !== "cancelled" && observationValue(item);
+      });
+      document.getElementById("patient-bmi").textContent = bmiReading ? observationValue(bmiReading) : "Not recorded";
+      prefillScreening(birthDate, bmiReading);
       show("risk-glucose", glucoseCodes);
       show("risk-smoking", smokingCodes);
       show("risk-a1c", a1cCodes);
@@ -802,15 +807,20 @@
 
     function formatAge(birthDate) {
       if (!birthDate) return "Not recorded";
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(birthDate)) return "Unavailable";
-      var parts = birthDate.split("-");
-      var year = Number(parts[0]);
-      var month = Number(parts[1] || 1) - 1;
-      var day = Number(parts[2] || 1);
+      var age = ageInYears(birthDate);
+      return age === null ? "Unavailable" : age + (age === 1 ? " year" : " years");
+    }
+
+    // Calculate completed years only from a full, valid date of birth.
+    function ageInYears(birthDate) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(birthDate || "")) return null;
+      var birth = new Date(birthDate + "T00:00:00Z");
+      if (!Number.isFinite(birth.getTime()) || birth.toISOString().slice(0, 10) !== birthDate) return null;
       var today = new Date();
-      var age = today.getFullYear() - year;
-      if (today.getMonth() < month || (today.getMonth() === month && today.getDate() < day)) age -= 1;
-      return age >= 0 ? age + (age === 1 ? " year" : " years") : "Unavailable";
+      var age = today.getFullYear() - birth.getUTCFullYear();
+      if (today.getMonth() < birth.getUTCMonth()
+        || (today.getMonth() === birth.getUTCMonth() && today.getDate() < birth.getUTCDate())) age -= 1;
+      return age >= 0 ? age : null;
     }
 
     function base64url(value) {
@@ -825,7 +835,16 @@
       node.hidden = false;
       node.textContent = (error && error.message) || String(error);
     }
-  // Future clinical prefills can populate the named form fields before the patient confirms their answers.
+  // Fill untouched inputs with chart values for the patient to review before scoring.
+  function prefillScreening(birthDate, bmiReading) {
+    const age = ageInYears(birthDate);
+    const quantity = bmiReading && bmiReading.valueQuantity;
+    const ageField = form.elements.namedItem("age");
+    const bmiField = form.elements.namedItem("bmi");
+    if (age >= 18 && !ageField.dataset.edited && !ageField.value) ageField.value = age;
+    if (quantity && Number.isFinite(quantity.value) && quantity.value >= 0.1 && !quantity.comparator
+      && !bmiField.dataset.edited && !bmiField.value) bmiField.value = quantity.value;
+  }
   function screeningScore(age, bmi, asian, category, family, pressure, activity) {
     const agePoints = age >= 60 ? 3 : age >= 50 ? 2 : age >= 40 ? 1 : 0;
     const bmiPoints = bmi >= 40 ? 3 : bmi >= 30 ? 2 : bmi >= (asian ? 23 : 25) ? 1 : 0;
@@ -836,7 +855,8 @@
   const output = document.getElementById("score");
   const needle = document.getElementById("needle");
 
-  form.addEventListener("input", () => {
+  form.addEventListener("input", event => {
+    event.target.dataset.edited = "true";
     needle.hidden = true;
     output.textContent = form.checkValidity() ? "Select Show screening score." : "Complete all fields to see a score.";
   });
