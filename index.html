@@ -19,15 +19,35 @@
       padding: 1.6rem clamp(1rem, 4vw, 2rem);
       border-radius: 1rem;
       background:
-        radial-gradient(ellipse at 84% 100%, #36c6cc4d, transparent 52%),
-        radial-gradient(ellipse at 100% 0%, #8265db73, transparent 50%),
-        linear-gradient(115deg, #092849 10%, #124b66 62%, #393578);
+        radial-gradient(ellipse at 15% 115%, #16c3c65c, transparent 52%),
+        radial-gradient(ellipse at 95% -10%, #ad83ed80, transparent 56%),
+        linear-gradient(112deg, #092849 6%, #116c79 51%, #43337c 100%);
       border: 1px solid #305879;
       box-shadow: 0 .4rem 1.1rem #192e4d24;
       color: white;
+      text-align: center;
     }
-    .app-name { margin: 0; color: #c5f4f2; font-weight: 650; }
-    h1 { margin: .25rem 0 0; font-size: clamp(1.8rem, 5vw, 2.5rem); line-height: 1.15; }
+    .app-name {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: center;
+      gap: .15em .4em;
+      margin: 0;
+      color: #e2fffc;
+      font-family: "Arial Rounded MT Bold", "Trebuchet MS", system-ui, sans-serif;
+      font-size: clamp(.95rem, 2.6vw, 1.85rem);
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: .045em;
+    }
+    .app-name strong { color: white; font-size: 1.22em; }
+    .page-header h1 {
+      margin: .55rem 0 0;
+      font-size: clamp(.85rem, 2.1vw, 1.4rem);
+      font-weight: 650;
+      line-height: 1.25;
+    }
     h2 { margin: 0 0 .5rem; font-size: 1.15rem; }
     .card {
       min-width: 0;
@@ -131,7 +151,11 @@
 <body>
   <main>
     <header class="page-header">
-      <p class="app-name">Ellie-Smart App</p>
+      <p class="app-name">
+        <strong>ELLIE:</strong>
+        <span>EXPLORE.</span> <span>LABS.</span> <span>LEARN.</span>
+        <span>IDENTIFY.</span> <span>ENGAGE.</span>
+      </p>
       <h1>Type 2 Diabetes Risk Factors</h1>
     </header>
 
