@@ -843,7 +843,10 @@
     const bmiField = form.elements.namedItem("bmi");
     if (age >= 18 && !ageField.dataset.edited && !ageField.value) ageField.value = age;
     if (quantity && Number.isFinite(quantity.value) && quantity.value >= 0.1 && !quantity.comparator
-      && !bmiField.dataset.edited && !bmiField.value) bmiField.value = quantity.value;
+      && !bmiField.dataset.edited && !bmiField.value) {
+      bmiField.value = quantity.value.toFixed(1);
+      bmiField.dataset.chartBmi = String(quantity.value);
+    }
   }
   function screeningScore(age, bmi, asian, category, family, pressure, activity) {
     const agePoints = age >= 60 ? 3 : age >= 50 ? 2 : age >= 40 ? 1 : 0;
@@ -857,6 +860,7 @@
 
   form.addEventListener("input", event => {
     event.target.dataset.edited = "true";
+    delete event.target.dataset.chartBmi;
     needle.hidden = true;
     output.textContent = form.checkValidity() ? "Select Show screening score." : "Complete all fields to see a score.";
   });
@@ -867,7 +871,9 @@
     const [age, bmi, category, family, pressure, activity] =
       ["age", "bmi", "category", "family", "pressure", "activity"].map(name => Number(answers.get(name)));
     const asian = answers.get("ethnicity") === "asian-american";
-    const score = screeningScore(age, bmi, asian, category, family, pressure, activity);
+    const chartBmi = form.elements.namedItem("bmi").dataset.chartBmi;
+    const score = screeningScore(age, chartBmi === undefined ? bmi : Number(chartBmi),
+      asian, category, family, pressure, activity);
     needle.style.setProperty("--angle", (180 + score * 18) + "deg");
     needle.hidden = false;
     output.textContent = score + " of 10 points · " + (score >= 5 ? "Elevated screening risk" : "Below the screening cutoff");
