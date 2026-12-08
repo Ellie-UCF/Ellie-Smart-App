@@ -86,10 +86,12 @@
     .screening-result { padding: 1rem; background: #f4f5fc; border-radius: .7rem; }
     .screening-result .arc::after { background: #f4f5fc; }
     #ethnicity-help { margin-top: -.4rem; font-size: .9rem; }
-  .gauge { position: relative; width: min(100%, 18rem); aspect-ratio: 2 / 1; overflow: hidden; margin: 1rem auto .3rem; }
-  .arc { position: absolute; inset: 0 0 auto; aspect-ratio: 1; border-radius: 50%; background: conic-gradient(from 270deg, #6879cb 0deg 90deg, #7547ab 90deg 180deg, transparent 180deg); }
+  .gauge { position: relative; width: min(100%, 18rem); aspect-ratio: 2 / 1; margin: 1rem auto .3rem; }
+  .arc { position: absolute; inset: 0 0 auto; aspect-ratio: 1; border-radius: 50%; clip-path: inset(0 0 50%); background: conic-gradient(from 270deg, #6879cb 0deg 90deg, #7547ab 90deg 180deg, transparent 180deg); }
   .arc::after { content: ""; position: absolute; inset: 15%; background: white; border-radius: 50%; }
-  .needle { position: absolute; bottom: 0; left: 50%; width: 42%; height: .3rem; background: #202744; transform-origin: left center; transform: rotate(var(--angle, 180deg)); border-radius: 1rem; }
+  .needle { position: absolute; bottom: -.4rem; left: 50%; width: 44%; height: .8rem; transform-origin: left center; transform: rotate(var(--angle, 180deg)); }
+  .needle::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #bd245f, #f24d61 55%, #ffb437); clip-path: polygon(0 4%, 76% 23%, 100% 50%, 76% 77%, 0 96%); }
+  .needle::after { content: ""; position: absolute; left: 0; top: 50%; width: .95rem; height: .95rem; transform: translate(-50%, -50%); background: #bd245f; border: 2px solid white; border-radius: 50%; box-shadow: 0 1px 4px #43417455; }
   .ticks { display: flex; justify-content: space-between; max-width: 18rem; margin: auto; font-weight: 600; }
   #score { display: block; font-weight: 700; margin-top: 1rem; }
   </style>
