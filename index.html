@@ -18,10 +18,15 @@
     .page-header {
       padding: 1.6rem clamp(1rem, 4vw, 2rem);
       border-radius: 1rem;
-      background: #343577;
+      background:
+        radial-gradient(ellipse at 84% 100%, #36c6cc4d, transparent 52%),
+        radial-gradient(ellipse at 100% 0%, #8265db73, transparent 50%),
+        linear-gradient(115deg, #092849 10%, #124b66 62%, #393578);
+      border: 1px solid #305879;
+      box-shadow: 0 .4rem 1.1rem #192e4d24;
       color: white;
     }
-    .app-name { margin: 0; color: #dedcff; font-weight: 650; }
+    .app-name { margin: 0; color: #c5f4f2; font-weight: 650; }
     h1 { margin: .25rem 0 0; font-size: clamp(1.8rem, 5vw, 2.5rem); line-height: 1.15; }
     h2 { margin: 0 0 .5rem; font-size: 1.15rem; }
     .card {
@@ -76,7 +81,18 @@
     .patient-overview dt { color: #4f5778; font-size: .85rem; }
     .patient-overview dd { margin: .1rem 0 0; font-weight: 650; }
     .measurement-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; margin: .65rem 0 0; }
-    .measurement-tiles > div { padding: .65rem .75rem; border: 1px solid #d9e3ef; background: #f1f8fa; border-radius: .65rem; }
+    .measurement-tiles > div {
+      --tile-fill: #e6f6f4;
+      --tile-accent: #31918f;
+      padding: .65rem .75rem;
+      border: 1px solid #d9e3ef;
+      border-inline-start: .22rem solid var(--tile-accent);
+      background: linear-gradient(145deg, var(--tile-fill), #fff);
+      border-radius: .65rem;
+    }
+    .measurement-tiles > div:nth-child(4n + 2) { --tile-fill: #e7effc; --tile-accent: #4c78b8; }
+    .measurement-tiles > div:nth-child(4n + 3) { --tile-fill: #f1ebfb; --tile-accent: #8263b1; }
+    .measurement-tiles > div:nth-child(4n) { --tile-fill: #e3f2fa; --tile-accent: #3984a3; }
     .measurement-tiles dt { color: #32586c; font-size: .9rem; }
     .measurement-tiles dd { margin: .15rem 0 0; font-size: clamp(1rem, 2vw, 1.35rem); font-weight: 700; }
     .gauge-key { display: flex; justify-content: space-between; gap: .75rem; margin: .5rem 0 0; font-size: .85rem; }
@@ -156,6 +172,7 @@
           <div><dt>Glucose</dt><dd id="risk-glucose">Loading…</dd></div>
           <div><dt>A1C</dt><dd id="risk-a1c">Loading…</dd></div>
           <div><dt>Smoking status</dt><dd id="risk-smoking">Loading…</dd></div>
+          <div><dt>HDL cholesterol</dt><dd id="health-hdl">Loading…</dd></div>
         </dl>
       </section>
 
@@ -516,6 +533,7 @@
       show("risk-glucose", glucoseCodes);
       show("risk-smoking", smokingCodes);
       show("risk-a1c", a1cCodes);
+      show("health-hdl", hdlCodes);
       show("risk-bp", bloodPressureCodes, function (observation) {
         if (hasCode(observation, ["8480-6"])) return labeledPressure("Systolic", observation);
         if (hasCode(observation, ["8462-4"])) return labeledPressure("Diastolic", observation);
