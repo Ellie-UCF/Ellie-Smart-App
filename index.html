@@ -269,10 +269,6 @@
         <p id="share-status" class="muted"></p>
         <textarea id="share-link" hidden readonly></textarea>
         <p id="qr" aria-label="QR code for the SMART Health Link"></p>
-        <div id="email-health-link" hidden>
-          <p><a id="email-health-link-action" aria-describedby="email-health-link-note">Email health link</a></p>
-          <p id="email-health-link-note" class="muted">Anyone with this link can open the summary. Share it only with your intended recipient.</p>
-        </div>
       </section>
 
       <p><a href="./launch.html">Switch patient</a> · <a href="./" id="sign-out">Sign out</a></p>
@@ -655,16 +651,7 @@
       var box = document.getElementById("share-link");
       box.hidden = false;
       box.value = viewer;
-      document.getElementById("email-health-link-action").href = healthLinkEmailDraft(viewer);
-      document.getElementById("email-health-link").hidden = false;
-      status.textContent = "Scan the QR code, copy the link, or open an email draft.";
-    }
-
-    // Open a draft containing the same viewer link encoded in the QR code.
-    function healthLinkEmailDraft(viewer) {
-      var subject = "SMART Health Link";
-      var body = "Open this link to view the International Patient Summary:\r\n\r\n" + viewer;
-      return "mailto:?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+      status.textContent = "Scan this code, or copy the link.";
     }
 
     function drawQr(text) {
