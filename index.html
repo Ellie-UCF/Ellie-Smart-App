@@ -158,7 +158,13 @@
     .cardiac-inputs dd { margin: 0; }
     .cardiac-panel { background: linear-gradient(145deg, #e5f5f4, #f7f9ff 64%, #e8effd); }
     .cardiac-gauge .arc { background: conic-gradient(from 270deg, #c1d3e1 0deg 180deg, transparent 180deg); }
-    .cardiac-scale:not([hidden]) { display: flex; justify-content: space-between; width: min(100%, 21rem); margin: 0 auto; font-weight: 600; }
+    .cardiac-heading { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .75rem; row-gap: .25rem; margin-bottom: .65rem; }
+    .cardiac-heading h2, .cardiac-heading p { margin: 0; }
+    .cardiac-heading p { font-size: .85rem; color: #435471; }
+    .cardiac-scale span { position: absolute; z-index: 1; color: #242448; font-size: .85rem; font-weight: 750; }
+    .cardiac-scale span:first-child { left: 8%; bottom: 4%; transform: translateX(-50%); }
+    .cardiac-scale span:nth-child(2) { left: 50%; top: 8%; transform: translateX(-50%); }
+    .cardiac-scale span:last-child { right: 8%; bottom: 4%; transform: translateX(50%); }
     .cardiac-status { font-weight: 700; text-align: center; }
     #screening label { display: block; font-weight: 600; margin-bottom: .65rem; }
     #screening input, #screening select {
@@ -168,7 +174,7 @@
     .screening-result { padding: 1rem; background: #f4f5fc; border-radius: .7rem; }
     .screening-result .arc::after { background: #f4f5fc; }
   .gauge { position: relative; width: min(100%, 21rem); aspect-ratio: 2 / 1; margin: .25rem auto .45rem; }
-  .arc { position: absolute; inset: 0 0 auto; aspect-ratio: 1; border-radius: 50%; clip-path: inset(0 0 50%); background: conic-gradient(from 270deg, #91dfd5 0deg 80.5deg, #f4f5fc 80.5deg 81.5deg, #ffb677 81.5deg, #f58e85 180deg, transparent 180deg); }
+  .arc { position: absolute; inset: 0 0 auto; aspect-ratio: 1; border-radius: 50%; clip-path: inset(0 0 50%); background: conic-gradient(from 270deg, #91dfd5 0deg 80.5deg, #f4f5fc 80.5deg 81.5deg, #cebafa 81.5deg 180deg, transparent 180deg); }
   .arc::after { content: ""; position: absolute; inset: 17%; background: white; border-radius: 50%; }
   .needle { position: absolute; bottom: -.4rem; left: 50%; width: 30%; height: .8rem; transform-origin: left center; transform: rotate(var(--angle, 180deg)); }
   .needle::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #bd245f, #f24d61 55%, #ffb437); clip-path: polygon(0 4%, 76% 23%, 100% 50%, 76% 77%, 0 96%); }
@@ -278,14 +284,16 @@
       </form>
         </section>
         <section class="card risk-card screening-panel cardiac-panel" aria-labelledby="cardiac-title">
-          <h2 id="cardiac-title">Heart &amp; Stroke Risk</h2>
-          <p>10-year ASCVD risk estimate</p>
+          <div class="cardiac-heading">
+            <h2 id="cardiac-title">Heart &amp; Stroke Risk</h2>
+            <p>10-year cardiovascular risk estimate</p>
+          </div>
           <div class="screening-result" aria-label="Cardiac screening result">
             <div class="gauge cardiac-gauge" aria-hidden="true">
               <div class="arc"></div>
+              <div class="cardiac-scale"><span>0%</span><span>5%</span><span>10%+</span></div>
               <div class="needle" id="cardiac-needle" hidden></div>
             </div>
-            <div class="cardiac-scale" id="cardiac-scale" aria-hidden="true" hidden><span>0%</span><span>5%</span><span>10%+</span></div>
             <p class="cardiac-status" id="cardiac-score" aria-live="polite">Score unavailable</p>
             <p><a href="https://professional.heart.org/en/guidelines-and-statements/prevent-calculator">AHA PREVENT-ASCVD inputs</a></p>
           </div>
@@ -697,9 +705,9 @@
         return reading?.valueQuantity?.code === unit ? reading.valueQuantity.value : undefined;
       }
       var smoking = newestFirst.find(function (item) { return hasCode(item, smokingCodes); });
-      var neverSmoker = smoking?.valueCodeableConcept?.coding?.some(function (coding) {
-        return coding.system === "http://snomed.info/sct" && coding.code === "266919005";
-      });
+      var smokingCode = smoking?.valueCodeableConcept?.coding?.find(function (coding) {
+        return coding.system === "http://snomed.info/sct" && ["266919005", "449868002"].includes(coding.code);
+      })?.code;
       var risk = preventAscvd10Year({
         sex: patient.gender,
         age: parseInt(formatAge(patient.birthDate), 10),
@@ -709,7 +717,7 @@
         hdl: quantity(hdlCodes, "mg/dL"),
         egfr: quantity(egfrCodes, "mL/min/{1.73_m2}"),
         diabetes: answers.diabetes,
-        smoker: neverSmoker ? false : undefined,
+        smoker: smokingCode ? smokingCode === "449868002" : undefined,
         statin: answers.statin,
         bpMed: answers["bp-med"]
       });
@@ -720,7 +728,6 @@
       var needle = document.getElementById("cardiac-needle");
       needle.style.setProperty("--angle", (180 + Math.min(risk, 10) * 18) + "deg");
       needle.hidden = false;
-      document.getElementById("cardiac-scale").hidden = false;
       document.getElementById("cardiac-score").textContent = risk.toFixed(1) + "% estimated 10-year ASCVD risk";
     }
 
