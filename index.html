@@ -1077,11 +1077,15 @@
     const quantity = bmiReading && bmiReading.valueQuantity;
     const ageField = form.elements.namedItem("age");
     const bmiField = form.elements.namedItem("bmi");
-    if (age >= 18 && !ageField.dataset.edited && !ageField.value) ageField.value = age;
+    if (age >= 18 && !ageField.dataset.edited && !ageField.value) {
+      ageField.value = age;
+      ageField.readOnly = true;
+    }
     if (quantity && Number.isFinite(quantity.value) && quantity.value >= 0.1 && !quantity.comparator
       && !bmiField.dataset.edited && !bmiField.value) {
       bmiField.value = quantity.value.toFixed(1);
       bmiField.dataset.chartBmi = String(quantity.value);
+      bmiField.readOnly = true;
     }
   }
   function screeningScore(age, bmi, asian, category, family, pressure, activity) {
