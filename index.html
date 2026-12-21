@@ -157,15 +157,15 @@
     .cardiac-inputs dt { font-weight: 650; }
     .cardiac-inputs dd { margin: 0; }
     .cardiac-panel { background: linear-gradient(145deg, #e5f5f4, #f7f9ff 64%, #e8effd); }
-    .cardiac-gauge .arc { background: conic-gradient(from 270deg, #176184 0deg, #087c89 90deg, #24477f 180deg, transparent 180deg); }
+    .cardiac-gauge .arc { background: conic-gradient(from 270deg, #1263ae 0deg, #2e91c4 34deg, #f7ca38 86deg, #f18b25 127deg, #c92e45 180deg, transparent 180deg); }
     .cardiac-heading { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .75rem; row-gap: .25rem; margin-bottom: .65rem; }
     .cardiac-heading h2, .cardiac-heading p { margin: 0; }
-    .cardiac-heading p { font-size: .85rem; color: #435471; }
+    .cardiac-heading p { font-size: 1rem; font-weight: 700; color: #435471; }
     .cardiac-scale span { position: absolute; z-index: 1; color: #fff; font-size: .85rem; font-weight: 750; }
     .cardiac-scale span:first-child { left: 8%; bottom: 4%; transform: translateX(-50%); }
-    .cardiac-scale span:nth-child(2) { left: 50%; top: 8%; transform: translateX(-50%); }
+    .cardiac-scale span:nth-child(2) { left: 50%; top: 8%; transform: translateX(-50%); color: #242448; }
     .cardiac-scale span:last-child { right: 8%; bottom: 4%; transform: translateX(50%); }
-    .cardiac-status { font-weight: 700; text-align: center; }
+    .cardiac-status { margin: 0 0 .65rem; font-weight: 700; text-align: center; }
     #screening label { display: block; font-weight: 600; margin-bottom: .65rem; }
     #screening input, #screening select {
       display: block; width: 100%; padding: .45rem; margin-top: .2rem;
@@ -174,7 +174,7 @@
     .screening-result { padding: 1rem; background: #f4f5fc; border-radius: .7rem; }
     .screening-result .arc::after { background: #f4f5fc; }
   .gauge { position: relative; width: min(100%, 21rem); aspect-ratio: 2 / 1; margin: .25rem auto .45rem; }
-  .arc { position: absolute; inset: 0 0 auto; aspect-ratio: 1; border-radius: 50%; clip-path: inset(0 0 50%); background: conic-gradient(from 270deg, #168251 0deg, #269345 80.5deg, #f4f5fc 80.5deg 81.5deg, #ffcb34 81.5deg, #f69a26 126deg, #cf3348 180deg, transparent 180deg); }
+  .arc { position: absolute; inset: 0 0 auto; aspect-ratio: 1; border-radius: 50%; clip-path: inset(0 0 50%); background: conic-gradient(from 270deg, #168251 0deg, #329844 32deg, #f7ca38 85deg, #f18b25 128deg, #c92e45 180deg, transparent 180deg); }
   .arc::after { content: ""; position: absolute; inset: 17%; background: white; border-radius: 50%; }
   .needle { position: absolute; bottom: -.4rem; left: 50%; width: 30%; height: .8rem; transform-origin: left center; transform: rotate(var(--angle, 180deg)); }
   .needle::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #bd245f, #f24d61 55%, #ffb437); clip-path: polygon(0 4%, 76% 23%, 100% 50%, 76% 77%, 0 96%); }
@@ -289,12 +289,12 @@
             <p>10-year cardiovascular risk estimate</p>
           </div>
           <div class="screening-result" aria-label="Cardiac screening result">
+            <p class="cardiac-status" id="cardiac-score" aria-live="polite">Score unavailable</p>
             <div class="gauge cardiac-gauge" aria-hidden="true">
               <div class="arc"></div>
               <div class="cardiac-scale"><span>0%</span><span>5%</span><span>10%+</span></div>
               <div class="needle" id="cardiac-needle" hidden></div>
             </div>
-            <p class="cardiac-status" id="cardiac-score" aria-live="polite">Score unavailable</p>
             <p><a href="https://professional.heart.org/en/guidelines-and-statements/prevent-calculator">AHA PREVENT-ASCVD inputs</a></p>
           </div>
           <dl class="cardiac-inputs">
