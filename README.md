@@ -6,9 +6,9 @@ ELLIE helps patients review their health measurements and prepare for a conversa
 
 ## Try the demo
 
-[Live app](https://ellie-ucf.github.io/Ellie-Smart-App/) · [Direct demo launch](https://ellie-ucf.github.io/Ellie-Smart-App/launch.html?demo=regina) · [Source repository](https://github.com/Ellie-UCF/Ellie-Smart-App)
+[Open ELLIE Smart App](https://ellie-ucf.github.io/Ellie-Smart-App/) · [Direct demo launch](https://ellie-ucf.github.io/Ellie-Smart-App/launch.html?demo=regina) · [Source repository](https://github.com/Ellie-UCF/Ellie-Smart-App)
 
-1. Open the [ELLIE Smart App](https://ellie-ucf.github.io/Ellie-Smart-App/).
+1. Open **ELLIE Smart App** using the link above.
 2. Select **LAUNCH ELLIE DEMO** and select **Approve** if prompted by the SMART Health IT R4 sandbox.
 3. Confirm **Regina Falange** appears in the patient header. Under **Recent Results**, look for **LDL 92 mg/dL**. Complete the remaining Diabetes Screening Dial questions and select **Show screening score**. The cardiac dial displays Regina’s estimated 10-year ASCVD risk.
 4. Select **Create health link**, then open or scan the QR code in a compatible viewer to see the shared summary.
