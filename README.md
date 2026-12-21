@@ -1,31 +1,37 @@
-# SMART Patient App
+# ELLIE Smart App
 
-A patient-facing SMART on FHIR app for GitHub Pages. The patient signs in against the SMART Health IT R4 sandbox. The app builds an International Patient Summary from that record and can create a SMART Health Link for it.
+**Engage. Learn. Labs. Identify. Empower.**
 
-## Files
+ELLIE helps patients review their health measurements and prepare for a conversation about type 2 diabetes and cardiovascular risk. It brings recent results, medications, problems, immunizations, and allergies into one patient summary. Built for the Fall 2026 HL7 Break the Code cohort.
+
+## Try the demo
+
+1. Open the [ELLIE Smart App](https://ellie-ucf.github.io/Ellie-Smart-App/).
+2. Select **LAUNCH ELLIE DEMO** and approve the SMART sandbox request if prompted.
+3. Review the fictional patient Regina Falange’s chart. Complete the remaining Diabetes Screening Dial questions and select **Show screening score**. The cardiac dial displays Regina’s estimated 10-year ASCVD risk.
+4. Select **Create health link**, then open or scan the QR code in a compatible viewer to see the shared summary.
+
+The demo launch restores any missing Regina records before signing in. Use **Sign in** for the sandbox’s regular patient picker.
+
+## How it works
+
+ELLIE is a static GitHub Pages app. SMART App Launch supplies the patient context and authorizes reads from the SMART Health IT FHIR R4 sandbox. ELLIE reads Patient, Observation, Condition, MedicationRequest, Immunization, and AllergyIntolerance resources.
+
+- **Diabetes screening.** The point-based questionnaire follows the CDC prediabetes risk test. Age is calculated from date of birth and BMI is taken from the chart when available. Those fields are read-only when filled from the chart. The display is a screening score. [CDC risk test and scoring](https://www.cdc.gov/diabetes/widgets/risktest/)
+- **Heart and stroke risk.** Regina’s synthetic chart provides the inputs for the base AHA PREVENT 10-year ASCVD equation. Other sandbox records can display available inputs. [AHA PREVENT calculator](https://professional.heart.org/en/guidelines-and-statements/prevent-calculator)
+- **Sharing.** ELLIE retrieves the sandbox FHIR resources, assembles an International Patient Summary (IPS) document Bundle in the browser, encrypts it, uploads the encrypted document to the SHL demo service, and creates a SMART Health Link and QR code. A compatible viewer uses the link to retrieve and decrypt the document. Share synthetic data only. [IPS](https://hl7.org/fhir/uv/ips/) · [SMART Health Links](https://hl7.org/fhir/uv/smart-health-cards-and-links/links-specification.html)
+
+This is an educational sandbox demonstration. The screening results are intended for the demo and are unsuitable for clinical decision-making.
+
+## Repository and publishing
 
 | File | Purpose |
 | --- | --- |
-| `index.html` | App home and OAuth redirect target. Shows an International Patient Summary and can create a SMART Health Link. |
-| `launch.html` | Patient standalone launch. Calls `FHIR.oauth2.authorize()`. |
-| `health.html` | Static hosting smoke check. |
-| `.nojekyll` | Serves the files as-is on GitHub Pages. |
-| `README.md` | Publishing instructions and how to sign in. |
+| `index.html` | Public home page, SMART redirect target, dashboard, risk displays, and SMART Health Link creation |
+| `launch.html` | Standalone SMART sign-in and synthetic demo record restoration |
+| `health.html` | Static hosting check |
+| `.nojekyll` | Serves the static files directly |
 
-## Publish and verify
+Publish from a branch in **Settings → Pages → Build and deployment**. Select **main** and **/(root)** for the project site. [GitHub Pages publishing instructions](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
 
-1. Put these files, including `.nojekyll`, at the root of a GitHub project repository and push them to `main`.
-2. In **Settings → Pages → Build and deployment**, select **Deploy from a branch**, then **main** and **/(root)**. Save.
-3. After deployment, open `launch.html` and sign in as a patient. The app opens `index.html` and shows the summary sections. **Create health link** encrypts the summary, hosts it on the public [SHL demo API](https://api.vaxx.link), and shows a QR code you can scan right away.
-
-| Page | Default GitHub Pages URL |
-| --- | --- |
-| App, after sign-in | `https://<owner>.github.io/<repo>/` |
-| Health check | `https://<owner>.github.io/<repo>/health.html` |
-| Patient sign-in | `https://<owner>.github.io/<repo>/launch.html` |
-
-These URLs assume a project site with the default domain. A repository named `<owner>.github.io` publishes at `https://<owner>.github.io/`, with the file paths directly under that root. [GitHub Pages setup](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
-
-## Patient sign-in
-
-`launch.html` starts a standalone launch at the [SMART Health IT R4 sandbox](https://launch.smarthealthit.org/). The scope includes `patient/Patient.read` plus the summary resources (AllergyIntolerance, Condition, MedicationRequest, Immunization, Observation). The sandbox does not implement `Patient/$summary`, so `index.html` assembles the [International Patient Summary](https://hl7.org/fhir/uv/ips/) in the browser. **Create health link** encrypts that document and hosts it on the public [SHL demo API](https://api.vaxx.link), then builds a [SMART Health Link](https://hl7.org/fhir/uv/smart-health-cards-and-links/links-specification.html) you can scan in the [viewer](https://viewer.tcpdev.org/). [HL7 SMART App Launch](https://hl7.org/fhir/smart-app-launch/app-launch.html)
+ELLIE is based on the [Break the Code SMART Patient App starter](https://github.com/samoanGuy7/Smart-App).
