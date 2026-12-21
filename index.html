@@ -367,7 +367,7 @@
     var ldlCodes = ["13457-7"];
     var totalCholesterolCodes = ["2093-3", "14647-2"];
     var egfrCodes = ["98979-8", "98980-6", "62238-1"];
-    var observationCodes = glucoseCodes.concat(bloodPressureCodes, smokingCodes, bmiCodes, heightCodes, weightCodes, hdlCodes, ldlCodes, a1cCodes, totalCholesterolCodes, egfrCodes);
+    var observationCodes = glucoseCodes.concat(bloodPressureCodes, smokingCodes, bmiCodes, heightCodes, weightCodes, hdlCodes, ldlCodes, a1cCodes, totalCholesterolCodes, egfrCodes, ["https://ellie-ucf.github.io/Ellie-Smart-App|cardiac-history"]);
 
     FHIR.oauth2.ready()
       .then(loadSummary)
@@ -659,6 +659,23 @@
       setInput("hdl", latestValue(hdlCodes));
       setInput("egfr", latestValue(egfrCodes));
       setInput("smoking", latestValue(smokingCodes));
+
+      // The synthetic demo record carries explicit patient-reported answers.
+      var history = newestFirst.find(function (item) {
+        return item.status === "final" && hasDemoHistoryCode(item, "cardiac-history");
+      });
+      ["diabetes", "statin", "bp-med"].forEach(function (id) {
+        var answer = history && (history.component || []).find(function (part) {
+          return hasDemoHistoryCode(part, id) && typeof part.valueBoolean === "boolean";
+        });
+        setInput(id, answer ? (answer.valueBoolean ? "Yes" : "No") : "Needs confirmation");
+      });
+    }
+
+    function hasDemoHistoryCode(item, code) {
+      return ((item.code && item.code.coding) || []).some(function (coding) {
+        return coding.system === "https://ellie-ucf.github.io/Ellie-Smart-App" && coding.code === code;
+      });
     }
 
     function labeledPressure(label, observation) {
