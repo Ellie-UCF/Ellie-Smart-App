@@ -92,6 +92,16 @@
       font-weight: 650;
       cursor: pointer;
     }
+    .demo-link {
+      display: inline-block;
+      padding: .65rem 1rem;
+      border-radius: .55rem;
+      background: #343577;
+      color: white;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .demo-link:hover { background: #494b98; }
     :is(a, button, textarea):focus-visible { outline: 3px solid #674abb; outline-offset: 3px; }
     textarea { width: 100%; min-height: 6rem; }
     .error { color: #8a1f1f; }
@@ -181,6 +191,7 @@
 
     <section id="signed-out" class="card">
       <p>Sign in as the patient. This app builds an International Patient Summary from your sandbox record, then a SMART Health Link you can scan.</p>
+      <p><a class="demo-link" href="./launch.html?demo=regina">Launch Regina Demo</a></p>
       <ul>
         <li><a href="./launch.html">Sign in</a></li>
         <li><a href="./health.html">Health check</a></li>
