@@ -115,7 +115,6 @@
     .measurement-tiles > div:nth-child(4n) { --tile-fill: #e3f2fa; --tile-accent: #3984a3; }
     .measurement-tiles dt { color: #32586c; font-size: .9rem; }
     .measurement-tiles dd { margin: .15rem 0 0; font-size: clamp(1rem, 2vw, 1.35rem); font-weight: 700; }
-    .gauge-key { display: flex; justify-content: space-between; gap: .75rem; margin: .5rem 0 0; font-size: .85rem; }
     .screening-workspace { display: grid; gap: 1.1rem; align-items: start; }
     @media (min-width: 68rem) {
       .screening-workspace { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
@@ -142,13 +141,12 @@
     }
     #screening .screening-basics label, #screening .screening-history label { margin: 0; }
     #screening button { justify-self: start; }
-    .risk-dials .gauge-key { max-width: 29rem; margin-inline: auto; }
     .cardiac-inputs { margin: .85rem 0 0; }
     .cardiac-inputs div + div { margin-top: .45rem; }
     .cardiac-inputs dt { font-weight: 650; }
     .cardiac-inputs dd { margin: 0; }
     .cardiac-panel { background: linear-gradient(145deg, #e5f5f4, #f7f9ff 64%, #e8effd); }
-    .cardiac-gauge .arc { background: conic-gradient(from 270deg, #b5cdd9 0deg 180deg, transparent 180deg); }
+    .cardiac-gauge .arc { background: conic-gradient(from 270deg, #c1d3e1 0deg 180deg, transparent 180deg); }
     .cardiac-status { font-weight: 700; text-align: center; }
     #screening label { display: block; font-weight: 600; margin-bottom: .65rem; }
     #screening input, #screening select {
@@ -157,13 +155,15 @@
     }
     .screening-result { padding: 1rem; background: #f4f5fc; border-radius: .7rem; }
     .screening-result .arc::after { background: #f4f5fc; }
-  .gauge { position: relative; width: min(100%, 29rem); aspect-ratio: 5 / 2; margin: .25rem auto .45rem; }
-  .arc { position: absolute; inset: 0 0 auto; aspect-ratio: 1; transform: scaleY(.8); transform-origin: top center; border-radius: 50%; clip-path: inset(0 0 50%); background: conic-gradient(from 270deg, #53a679 0deg, #e8c54e 90deg, #f3a244 90deg, #ce5264 180deg, transparent 180deg); }
-  .arc::after { content: ""; position: absolute; inset: 15%; background: white; border-radius: 50%; }
-  .needle { position: absolute; bottom: -.4rem; left: 50%; width: 44%; height: .8rem; transform-origin: left center; transform: scaleY(.8) rotate(var(--angle, 180deg)); }
+  .gauge { position: relative; width: min(100%, 21rem); aspect-ratio: 2 / 1; margin: .25rem auto .45rem; }
+  .arc { position: absolute; inset: 0 0 auto; aspect-ratio: 1; border-radius: 50%; clip-path: inset(0 0 50%); background: conic-gradient(from 270deg, #91dfd5 0deg 80.5deg, #f4f5fc 80.5deg 81.5deg, #cebafa 81.5deg 180deg, transparent 180deg); }
+  .arc::after { content: ""; position: absolute; inset: 17%; background: white; border-radius: 50%; }
+  .needle { position: absolute; bottom: -.4rem; left: 50%; width: 30%; height: .8rem; transform-origin: left center; transform: rotate(var(--angle, 180deg)); }
   .needle::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #bd245f, #f24d61 55%, #ffb437); clip-path: polygon(0 4%, 76% 23%, 100% 50%, 76% 77%, 0 96%); }
   .needle::after { content: ""; position: absolute; left: 0; top: 50%; width: .95rem; height: .95rem; transform: translate(-50%, -50%); background: #bd245f; border: 2px solid white; border-radius: 50%; box-shadow: 0 1px 4px #43417455; }
-  .ticks { display: flex; justify-content: space-between; max-width: 29rem; margin: auto; font-weight: 600; }
+  .gauge-range { position: absolute; top: 42%; transform: translate(-50%, -50%); color: #242448; font-size: .9rem; font-weight: 750; white-space: nowrap; }
+  .gauge-range-low { left: 20%; }
+  .gauge-range-high { left: 80%; }
   #score { display: block; font-weight: 700; text-align: center; margin: 0 0 .65rem; }
   </style>
 </head>
@@ -230,9 +230,12 @@
           <h2 id="screening-title">Diabetes Screening Dial</h2>
       <output id="score" aria-live="polite">COMPLETE ALL FIELDS TO SEE YOUR SCORE</output>
       <section class="screening-result" aria-label="Screening result">
-        <div class="gauge" aria-hidden="true"><div class="arc"></div><div class="needle" id="needle" hidden></div></div>
-        <div class="ticks" aria-hidden="true"><span>0</span><span>5</span><span>10</span></div>
-        <div class="gauge-key"><span>0–4 points<br>Below cutoff</span><span>5–10 points<br>Elevated screening risk</span></div>
+        <div class="gauge" role="img" aria-label="Score ranges: 0 to 4 below cutoff, 5 to 10 elevated screening risk">
+          <div class="arc"></div>
+          <span class="gauge-range gauge-range-low">0–4</span>
+          <span class="gauge-range gauge-range-high">5–10</span>
+          <div class="needle" id="needle" hidden></div>
+        </div>
         <a href="https://www.cdc.gov/diabetes/widgets/risktest/how-your-test-is-scored.html">CDC scoring rules</a>
       </section>
       <form id="screening">
