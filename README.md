@@ -17,7 +17,7 @@ The demo launch restores any missing Regina records before signing in. Use **Sig
 
 ## What ELLIE adds
 
-The course starter code provided patient sign-in, a basic summary, and the SMART Health Link flow. ELLIE adds a reorganized dashboard, dated results and clinical lists, height and weight in US units, adjusted decimal places to two, addition of two risk dials, and a one-click synthetic demo that restores the missing sample record.
+The course starter code provided patient sign-in, a basic summary, and the SMART Health Link flow. ELLIE adds a reorganized dashboard, dated results and clinical lists, height and weight in US units, rounded measurements for readability to two decimal places, two risk dials, and a one-click synthetic demo that restores the missing sample record.
 
 ## FHIR data retrieval
 
