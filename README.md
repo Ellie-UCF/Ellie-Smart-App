@@ -17,7 +17,7 @@ The demo launch restores any missing Regina records before signing in. Use **Sig
 
 ## What ELLIE adds
 
-The course starter provided patient sign-in, a basic summary, and the SMART Health Link flow. ELLIE adds a reorganized dashboard, dated results and clinical lists, height and weight in US units, two risk dials, and a one-click synthetic demo that restores missing records.
+The course starter code provided patient sign-in, a basic summary, and the SMART Health Link flow. ELLIE adds a reorganized dashboard, dated results and clinical lists, height and weight in US units, adjusted decimal places to two, addition of two risk dials, and a one-click synthetic demo that restores the missing sample record.
 
 ## FHIR data retrieval
 
@@ -56,11 +56,11 @@ Each request uses the authorized patient ID from the SMART session. Paths below 
 - **Heart and stroke risk.** Regina’s synthetic chart provides the inputs for the base AHA PREVENT 10-year ASCVD equation. Other sandbox records can display available inputs. [AHA PREVENT calculator](https://professional.heart.org/en/guidelines-and-statements/prevent-calculator)
 ## Responsible development
 
-Regina Falange is fictional. ELLIE's signed-in SMART session requests read-only access to the selected patient's FHIR resources. The separate demo launch writes only the bundled synthetic test records to the public sandbox when those records are missing. The public client has no client secret. The SMART library keeps authorization state and access tokens in browser session storage. Sign out clears that session storage. The source, IPS export, and demo recording should contain no passwords or OAuth tokens. Record the app screens and keep authorization URLs and browser developer tools out of view.
+Regina Falange is a fictional patient (ever watch Friends?). ELLIE's signed-in SMART session requests read-only access to the selected patient's FHIR resources in the smarthealthit.org sandbox. The separate demo launch writes only the bundled synthetic test records to the public sandbox when those records are missing. The public client has no client secret. The SMART library keeps authorization state and access tokens in browser session storage. Sign out clears that session storage. The source, IPS export, and demo recording should contain no passwords or OAuth tokens. Record the app screens and keep authorization URLs and browser developer tools out of view.
 
 ## Kill the Clipboard
 
-**Create health link** lets a patient share a reusable summary instead of re-entering medications, allergies, and other chart information.
+**Create health link** puts the patient's medications, allergies, and other chart information into an International Patient Summary (IPS) and shares it through a SMART Health Link and QR code. A compatible viewer can open the summary, reducing the need to re-enter the same information.
 
 - **Sharing workflow.** ELLIE retrieves the sandbox FHIR resources, assembles an International Patient Summary (IPS) document Bundle in the browser, encrypts it, uploads the encrypted document to the SHL demo service, and creates a SMART Health Link and QR code. A compatible viewer uses the link to retrieve and decrypt the document. Share synthetic data only. [IPS](https://hl7.org/fhir/uv/ips/) · [SMART Health Links](https://hl7.org/fhir/uv/smart-health-cards-and-links/links-specification.html)
 
