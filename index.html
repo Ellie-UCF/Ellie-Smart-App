@@ -245,7 +245,11 @@
           </section>
           <section class="card risk-card" aria-labelledby="allergies-heading">
             <h2 id="allergies-heading">Allergies</h2>
-            <ul id="allergies"></ul>
+            <p id="allergies-empty" hidden>None recorded</p>
+            <table id="allergies-table" class="results-table compact-date-table" aria-labelledby="allergies-heading">
+              <thead><tr><th scope="col">Onset date</th><th scope="col">Allergy</th></tr></thead>
+              <tbody id="allergies"></tbody>
+            </table>
           </section>
           <section class="card results-card">
             <h2 id="medications-heading">Medications</h2>
@@ -485,7 +489,16 @@
       document.getElementById("share").disabled = false;
       showRecentResults(data.riskObservations, data.recentSearchFailed);
       showProblems(data.problems);
-      fillList("allergies", data.allergies, function (item) { return codeText(item.code); });
+      var allergies = document.getElementById("allergies");
+      allergies.textContent = "";
+      document.getElementById("allergies-table").hidden = !data.allergies.length;
+      document.getElementById("allergies-empty").hidden = Boolean(data.allergies.length);
+      data.allergies.forEach(function (item) {
+        var onset = item.onsetDateTime || item.onsetPeriod?.start;
+        var row = allergies.insertRow();
+        row.insertCell().textContent = onset ? onset.split("T")[0] : "Not recorded";
+        row.insertCell().textContent = codeText(item.code) || "Not recorded";
+      });
       showMedications(data.medications);
       showImmunizations(data.immunizations);
       showRiskObservations(data.riskObservations, data.patient.birthDate);
