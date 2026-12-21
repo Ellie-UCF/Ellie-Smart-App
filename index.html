@@ -158,6 +158,7 @@
     .cardiac-inputs dd { margin: 0; }
     .cardiac-panel { background: linear-gradient(145deg, #e5f5f4, #f7f9ff 64%, #e8effd); }
     .cardiac-gauge .arc { background: conic-gradient(from 270deg, #c1d3e1 0deg 180deg, transparent 180deg); }
+    .cardiac-scale:not([hidden]) { display: flex; justify-content: space-between; width: min(100%, 21rem); margin: 0 auto; font-weight: 600; }
     .cardiac-status { font-weight: 700; text-align: center; }
     #screening label { display: block; font-weight: 600; margin-bottom: .65rem; }
     #screening input, #screening select {
@@ -167,7 +168,7 @@
     .screening-result { padding: 1rem; background: #f4f5fc; border-radius: .7rem; }
     .screening-result .arc::after { background: #f4f5fc; }
   .gauge { position: relative; width: min(100%, 21rem); aspect-ratio: 2 / 1; margin: .25rem auto .45rem; }
-  .arc { position: absolute; inset: 0 0 auto; aspect-ratio: 1; border-radius: 50%; clip-path: inset(0 0 50%); background: conic-gradient(from 270deg, #91dfd5 0deg 80.5deg, #f4f5fc 80.5deg 81.5deg, #cebafa 81.5deg 180deg, transparent 180deg); }
+  .arc { position: absolute; inset: 0 0 auto; aspect-ratio: 1; border-radius: 50%; clip-path: inset(0 0 50%); background: conic-gradient(from 270deg, #91dfd5 0deg 80.5deg, #f4f5fc 80.5deg 81.5deg, #ffb677 81.5deg, #f58e85 180deg, transparent 180deg); }
   .arc::after { content: ""; position: absolute; inset: 17%; background: white; border-radius: 50%; }
   .needle { position: absolute; bottom: -.4rem; left: 50%; width: 30%; height: .8rem; transform-origin: left center; transform: rotate(var(--angle, 180deg)); }
   .needle::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #bd245f, #f24d61 55%, #ffb437); clip-path: polygon(0 4%, 76% 23%, 100% 50%, 76% 77%, 0 96%); }
@@ -278,10 +279,14 @@
         </section>
         <section class="card risk-card screening-panel cardiac-panel" aria-labelledby="cardiac-title">
           <h2 id="cardiac-title">Heart &amp; Stroke Risk</h2>
-          <p>10-year cardiovascular risk estimate</p>
+          <p>10-year ASCVD risk estimate</p>
           <div class="screening-result" aria-label="Cardiac screening result">
-            <div class="gauge cardiac-gauge" aria-hidden="true"><div class="arc"></div></div>
-            <p class="cardiac-status">Score pending</p>
+            <div class="gauge cardiac-gauge" aria-hidden="true">
+              <div class="arc"></div>
+              <div class="needle" id="cardiac-needle" hidden></div>
+            </div>
+            <div class="cardiac-scale" id="cardiac-scale" aria-hidden="true" hidden><span>0%</span><span>5%</span><span>10%+</span></div>
+            <p class="cardiac-status" id="cardiac-score" aria-live="polite">Score unavailable</p>
             <p><a href="https://professional.heart.org/en/guidelines-and-statements/prevent-calculator">AHA PREVENT-ASCVD inputs</a></p>
           </div>
           <dl class="cardiac-inputs">
@@ -675,12 +680,80 @@
       var history = newestFirst.find(function (item) {
         return item.status === "final" && hasDemoHistoryCode(item, "cardiac-history");
       });
+      var answers = {};
       ["diabetes", "statin", "bp-med"].forEach(function (id) {
         var answer = history && (history.component || []).find(function (part) {
           return hasDemoHistoryCode(part, id) && typeof part.valueBoolean === "boolean";
         });
+        answers[id] = answer?.valueBoolean;
         setInput(id, answer ? (answer.valueBoolean ? "Yes" : "No") : "Needs confirmation");
       });
+
+      // Run PREVENT on Regina's synthetic chart. Other sandbox charts can
+      // display inputs without assuming eligibility or a complete history.
+      if (patient.id !== "ellie-demo-regina-falange") return;
+      function quantity(codes, unit) {
+        var reading = newestFirst.find(function (item) { return hasCode(item, codes); });
+        return reading?.valueQuantity?.code === unit ? reading.valueQuantity.value : undefined;
+      }
+      var smoking = newestFirst.find(function (item) { return hasCode(item, smokingCodes); });
+      var neverSmoker = smoking?.valueCodeableConcept?.coding?.some(function (coding) {
+        return coding.system === "http://snomed.info/sct" && coding.code === "266919005";
+      });
+      var risk = preventAscvd10Year({
+        sex: patient.gender,
+        age: parseInt(formatAge(patient.birthDate), 10),
+        bmi: quantity(bmiCodes, "kg/m2"),
+        sbp: systolic?.valueQuantity?.code === "mm[Hg]" ? systolic.valueQuantity.value : undefined,
+        total: quantity(totalCholesterolCodes, "mg/dL"),
+        hdl: quantity(hdlCodes, "mg/dL"),
+        egfr: quantity(egfrCodes, "mL/min/{1.73_m2}"),
+        diabetes: answers.diabetes,
+        smoker: neverSmoker ? false : undefined,
+        statin: answers.statin,
+        bpMed: answers["bp-med"]
+      });
+      if (risk === null) {
+        document.getElementById("cardiac-score").textContent = "Complete, eligible demo inputs required";
+        return;
+      }
+      var needle = document.getElementById("cardiac-needle");
+      needle.style.setProperty("--angle", (180 + Math.min(risk, 10) * 18) + "deg");
+      needle.hidden = false;
+      document.getElementById("cardiac-scale").hidden = false;
+      document.getElementById("cardiac-score").textContent = risk.toFixed(1) + "% estimated 10-year ASCVD risk";
+    }
+
+    // Khan et al., Circulation (2024), doi:10.1161/CIRCULATIONAHA.123.067626.
+    // Base 10-year ASCVD coefficients cross-checked with CRAN preventr.
+    function preventAscvd10Year(input) {
+      var { sex, age, bmi, sbp, total, hdl, egfr, diabetes, smoker, statin, bpMed } = input;
+      var coefficients = {
+        female: [0.719883,0.1176967,-0.151185,-0.0835358,0.3592852,0.8348585,0.4831078,0,0,0.4864619,0.0397779,0.2265309,-0.0592374,-0.0395762,0.0844423,-0.0567839,0.0325692,-0.1035985,-0.2417542,-0.0791142,0,-0.1671492,-3.819975],
+        male: [0.7099847,0.1658663,-0.1144285,-0.2837212,0.3239977,0.7189597,0.3956973,0,0,0.3690075,0.0203619,0.2036522,-0.0865581,-0.0322916,0.114563,-0.0300005,0.0232747,-0.0927024,-0.2018525,-0.0970527,0,-0.1217081,-3.500655]
+      };
+      var numericRanges = [[age, 30, 79], [bmi, 18.5, 39.9], [sbp, 90, 200],
+        [total, 130, 320], [hdl, 20, 100], [egfr, 15, 140]];
+      if (!Object.hasOwn(coefficients, sex) || total <= hdl ||
+          numericRanges.some(([value, min, max]) => !Number.isFinite(value) || value < min || value > max) ||
+          [diabetes, smoker, statin, bpMed].some(value => typeof value !== "boolean")) return null;
+
+      var ageTerm = (age - 55) / 10;
+      var nonHdl = (total - hdl) * 0.02586 - 3.5;
+      var hdlTerm = (hdl * 0.02586 - 1.3) / 0.3;
+      var sbpHigh = (Math.max(sbp, 110) - 130) / 20;
+      var egfrLow = (Math.min(egfr, 60) - 60) / -15;
+      var bmiHigh = (Math.max(bmi, 30) - 30) / 5;
+      var terms = [
+        ageTerm, nonHdl, hdlTerm, (Math.min(sbp, 110) - 110) / 20, sbpHigh,
+        Number(diabetes), Number(smoker), (Math.min(bmi, 30) - 25) / 5, bmiHigh,
+        egfrLow, (Math.max(egfr, 60) - 90) / -15, Number(bpMed), Number(statin),
+        bpMed * sbpHigh, statin * nonHdl, ageTerm * nonHdl, ageTerm * hdlTerm,
+        ageTerm * sbpHigh, ageTerm * diabetes, ageTerm * smoker, ageTerm * bmiHigh,
+        ageTerm * egfrLow, 1
+      ];
+      var logOdds = terms.reduce((sum, value, index) => sum + value * coefficients[sex][index], 0);
+      return 100 / (1 + Math.exp(-logOdds));
     }
 
     function hasDemoHistoryCode(item, code) {
