@@ -66,7 +66,8 @@
         {"resourceType":"Immunization","id":"ellie-demo-regina-falange-flu-2025","status":"completed","vaccineCode":{"text":"Influenza"},"patient":{"reference":"Patient/ellie-demo-regina-falange"},"occurrenceDateTime":"2025-10-03"},
         {"resourceType":"Immunization","id":"ellie-demo-regina-falange-flu-2026","status":"completed","vaccineCode":{"text":"Influenza"},"patient":{"reference":"Patient/ellie-demo-regina-falange"},"occurrenceDateTime":"2026-10-09"},
         {"resourceType":"Immunization","id":"ellie-demo-regina-falange-covid","status":"completed","vaccineCode":{"text":"COVID-19"},"patient":{"reference":"Patient/ellie-demo-regina-falange"},"occurrenceDateTime":"2026-10-09"},
-        {"resourceType":"Immunization","id":"ellie-demo-regina-falange-tdap","status":"completed","vaccineCode":{"text":"Tdap"},"patient":{"reference":"Patient/ellie-demo-regina-falange"},"occurrenceDateTime":"2023-06-15"}
+        {"resourceType":"Immunization","id":"ellie-demo-regina-falange-tdap","status":"completed","vaccineCode":{"text":"Tdap"},"patient":{"reference":"Patient/ellie-demo-regina-falange"},"occurrenceDateTime":"2023-06-15"},
+        {"resourceType":"Observation","id":"ellie-demo-regina-falange-ldl","status":"final","category":[{"coding":[{"system":"http://terminology.hl7.org/CodeSystem/observation-category","code":"laboratory","display":"laboratory"}],"text":"laboratory"}],"code":{"coding":[{"system":"http://loinc.org","code":"13457-7","display":"LDL cholesterol (calculated)"}],"text":"LDL cholesterol (calculated)"},"subject":{"reference":"Patient/ellie-demo-regina-falange"},"effectiveDateTime":"2026-12-21","valueQuantity":{"value":92,"unit":"mg/dL","system":"http://unitsofmeasure.org","code":"mg/dL"}}
       ];
       var checks = await Promise.all(resources.map(function (resource) {
         return fetch(endpoint + "/" + resource.resourceType + "/" + resource.id, { cache: "no-store" });
