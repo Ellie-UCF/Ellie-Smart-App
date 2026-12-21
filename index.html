@@ -964,7 +964,7 @@
           return repeat && repeat.boundsPeriod && repeat.boundsPeriod.start;
         }).filter(Boolean).sort();
         var row = body.insertRow();
-        row.insertCell().textContent = starts.length ? starts[0].split("T")[0] + " (scheduled)"
+        row.insertCell().textContent = starts.length ? starts[0].split("T")[0]
           : item.authoredOn ? item.authoredOn.split("T")[0] + " (ordered)" : "Date not recorded";
         row.insertCell().textContent = instructions.map(medicationDosage).filter(Boolean).join("; ") || "Not recorded";
         var name = document.createElement("th");
