@@ -25,6 +25,12 @@
       0, 1, ""
     ];
 
+    // The demo link supplies a single synthetic patient to the SMART launcher.
+    if (new URLSearchParams(location.search).get("demo") === "regina") {
+      launchOptions[1] = "ellie-demo-regina-falange";
+      launchOptions[4] = 1; // The patient is already selected.
+    }
+
     var sandboxIss = "https://launch.smarthealthit.org/v/r4/sim/"
       + btoa(JSON.stringify(launchOptions)).replace(/=+$/g, "").replace(/\+/g, "-").replace(/\//g, "_")
       + "/fhir";
