@@ -247,6 +247,34 @@
             <h2 id="allergies-heading">Allergies</h2>
             <ul id="allergies"></ul>
           </section>
+          <section class="card results-card">
+            <h2 id="medications-heading">Medications</h2>
+            <p id="medications-empty" hidden>None recorded</p>
+            <table id="medications-table" class="results-table" aria-labelledby="medications-heading">
+              <thead>
+                <tr><th scope="col">Date started</th><th scope="col">Dosage</th><th scope="col">Medication</th></tr>
+              </thead>
+              <tbody id="medications"></tbody>
+            </table>
+          </section>
+          <section class="card">
+            <h2 id="problems-heading">Problems</h2>
+            <p id="problems-empty" hidden>None recorded</p>
+            <table id="problems-table" class="results-table compact-date-table" aria-labelledby="problems-heading">
+              <thead><tr><th scope="col">Date</th><th scope="col">Problem</th></tr></thead>
+              <tbody id="problems"></tbody>
+            </table>
+          </section>
+          <section class="card">
+            <h2 id="immunizations-heading">Immunizations</h2>
+            <p id="immunizations-empty" hidden>None recorded</p>
+            <table id="immunizations-table" class="results-table compact-date-table" aria-labelledby="immunizations-heading">
+              <thead>
+                <tr><th scope="col">Date</th><th scope="col">Vaccine</th></tr>
+              </thead>
+              <tbody id="immunizations"></tbody>
+            </table>
+          </section>
         </div>
         <div class="risk-dials">
         <section class="card risk-card screening-panel" aria-labelledby="screening-title">
@@ -320,34 +348,6 @@
 
       <div class="summary-grid">
 
-        <section class="card results-card">
-          <h2 id="medications-heading">Medications</h2>
-          <p id="medications-empty" hidden>None recorded</p>
-          <table id="medications-table" class="results-table" aria-labelledby="medications-heading">
-            <thead>
-              <tr><th scope="col">Date started</th><th scope="col">Dosage</th><th scope="col">Medication</th></tr>
-            </thead>
-            <tbody id="medications"></tbody>
-          </table>
-        </section>
-        <section class="card">
-          <h2 id="immunizations-heading">Immunizations</h2>
-          <p id="immunizations-empty" hidden>None recorded</p>
-          <table id="immunizations-table" class="results-table compact-date-table" aria-labelledby="immunizations-heading">
-            <thead>
-              <tr><th scope="col">Date</th><th scope="col">Vaccine</th></tr>
-            </thead>
-            <tbody id="immunizations"></tbody>
-          </table>
-        </section>
-        <section class="card">
-          <h2 id="problems-heading">Problems</h2>
-          <p id="problems-empty" hidden>None recorded</p>
-          <table id="problems-table" class="results-table compact-date-table" aria-labelledby="problems-heading">
-            <thead><tr><th scope="col">Date</th><th scope="col">Problem</th></tr></thead>
-            <tbody id="problems"></tbody>
-          </table>
-        </section>
         <section class="card results-card">
           <h2 id="results-heading">Results</h2>
           <p id="results-empty" hidden>None recorded</p>
