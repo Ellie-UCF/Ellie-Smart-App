@@ -26,7 +26,8 @@
     ];
 
     // The demo link supplies a single synthetic patient to the SMART launcher.
-    if (new URLSearchParams(location.search).get("demo") === "regina") {
+    var isReginaDemo = new URLSearchParams(location.search).get("demo") === "regina";
+    if (isReginaDemo) {
       launchOptions[1] = "ellie-demo-regina-falange";
       launchOptions[4] = 1; // The patient is already selected.
     }
@@ -41,7 +42,52 @@
     if (previousState) sessionStorage.removeItem(previousState);
     sessionStorage.removeItem("SMART_KEY");
 
-    FHIR.oauth2.authorize({
+    async function restoreRegina() {
+      var endpoint = "https://launch.smarthealthit.org/v/r4/fhir";
+      var resources = [
+        {"resourceType":"Patient","id":"ellie-demo-regina-falange","meta":{"tag":[{"system":"https://ellie-ucf.github.io/Ellie-Smart-App","code":"synthetic-demo"}]},"active":true,"name":[{"use":"official","family":"Falange","given":["Regina"]}],"gender":"female","birthDate":"1988-06-02"},
+        {"resourceType":"Observation","id":"ellie-demo-regina-falange-glucose","status":"final","category":[{"coding":[{"system":"http://terminology.hl7.org/CodeSystem/observation-category","code":"laboratory","display":"laboratory"}],"text":"laboratory"}],"code":{"coding":[{"system":"http://loinc.org","code":"1558-6","display":"Fasting glucose"}],"text":"Fasting glucose"},"subject":{"reference":"Patient/ellie-demo-regina-falange"},"effectiveDateTime":"2026-12-21","valueQuantity":{"value":88,"unit":"mg/dL","system":"http://unitsofmeasure.org","code":"mg/dL"}},
+        {"resourceType":"Observation","id":"ellie-demo-regina-falange-a1c","status":"final","category":[{"coding":[{"system":"http://terminology.hl7.org/CodeSystem/observation-category","code":"laboratory","display":"laboratory"}],"text":"laboratory"}],"code":{"coding":[{"system":"http://loinc.org","code":"4548-4","display":"Hemoglobin A1c"}],"text":"Hemoglobin A1c"},"subject":{"reference":"Patient/ellie-demo-regina-falange"},"effectiveDateTime":"2026-12-21","valueQuantity":{"value":5.2,"unit":"%","system":"http://unitsofmeasure.org","code":"%"}},
+        {"resourceType":"Observation","id":"ellie-demo-regina-falange-total-chol","status":"final","category":[{"coding":[{"system":"http://terminology.hl7.org/CodeSystem/observation-category","code":"laboratory","display":"laboratory"}],"text":"laboratory"}],"code":{"coding":[{"system":"http://loinc.org","code":"2093-3","display":"Total cholesterol"}],"text":"Total cholesterol"},"subject":{"reference":"Patient/ellie-demo-regina-falange"},"effectiveDateTime":"2026-12-21","valueQuantity":{"value":170,"unit":"mg/dL","system":"http://unitsofmeasure.org","code":"mg/dL"}},
+        {"resourceType":"Observation","id":"ellie-demo-regina-falange-bmi","status":"final","category":[{"coding":[{"system":"http://terminology.hl7.org/CodeSystem/observation-category","code":"vital-signs","display":"vital-signs"}],"text":"vital-signs"}],"code":{"coding":[{"system":"http://loinc.org","code":"39156-5","display":"Body mass index"}],"text":"Body mass index"},"subject":{"reference":"Patient/ellie-demo-regina-falange"},"effectiveDateTime":"2026-12-21","valueQuantity":{"value":23.3,"unit":"kg/m2","system":"http://unitsofmeasure.org","code":"kg/m2"}},
+        {"resourceType":"Observation","id":"ellie-demo-regina-falange-hdl","status":"final","category":[{"coding":[{"system":"http://terminology.hl7.org/CodeSystem/observation-category","code":"laboratory","display":"laboratory"}],"text":"laboratory"}],"code":{"coding":[{"system":"http://loinc.org","code":"2085-9","display":"HDL cholesterol"}],"text":"HDL cholesterol"},"subject":{"reference":"Patient/ellie-demo-regina-falange"},"effectiveDateTime":"2026-12-21","valueQuantity":{"value":62,"unit":"mg/dL","system":"http://unitsofmeasure.org","code":"mg/dL"}},
+        {"resourceType":"Observation","id":"ellie-demo-regina-falange-height","status":"final","category":[{"coding":[{"system":"http://terminology.hl7.org/CodeSystem/observation-category","code":"vital-signs","display":"vital-signs"}],"text":"vital-signs"}],"code":{"coding":[{"system":"http://loinc.org","code":"8302-2","display":"Body height"}],"text":"Body height"},"subject":{"reference":"Patient/ellie-demo-regina-falange"},"effectiveDateTime":"2026-12-21","valueQuantity":{"value":165.1,"unit":"cm","system":"http://unitsofmeasure.org","code":"cm"}},
+        {"resourceType":"Observation","id":"ellie-demo-regina-falange-history","status":"final","category":[{"coding":[{"system":"http://terminology.hl7.org/CodeSystem/observation-category","code":"survey","display":"survey"}],"text":"survey"}],"code":{"coding":[{"system":"https://ellie-ucf.github.io/Ellie-Smart-App","code":"cardiac-history","display":"Patient-reported cardiac screening history"}],"text":"Patient-reported cardiac screening history"},"subject":{"reference":"Patient/ellie-demo-regina-falange"},"effectiveDateTime":"2026-12-21","component":[{"code":{"coding":[{"system":"https://ellie-ucf.github.io/Ellie-Smart-App","code":"diabetes","display":"History of diabetes"}],"text":"History of diabetes"},"valueBoolean":false},{"code":{"coding":[{"system":"https://ellie-ucf.github.io/Ellie-Smart-App","code":"statin","display":"Current statin use"}],"text":"Current statin use"},"valueBoolean":false},{"code":{"coding":[{"system":"https://ellie-ucf.github.io/Ellie-Smart-App","code":"bp-med","display":"Current blood pressure medication use"}],"text":"Current blood pressure medication use"},"valueBoolean":false},{"code":{"coding":[{"system":"https://ellie-ucf.github.io/Ellie-Smart-App","code":"family-diabetes","display":"Diabetes in parent or sibling"}],"text":"Diabetes in parent or sibling"},"valueBoolean":false},{"code":{"coding":[{"system":"https://ellie-ucf.github.io/Ellie-Smart-App","code":"hypertension","display":"History of hypertension"}],"text":"History of hypertension"},"valueBoolean":false},{"code":{"coding":[{"system":"https://ellie-ucf.github.io/Ellie-Smart-App","code":"gestational-diabetes","display":"History of gestational diabetes"}],"text":"History of gestational diabetes"},"valueBoolean":false},{"code":{"coding":[{"system":"https://ellie-ucf.github.io/Ellie-Smart-App","code":"physical-activity","display":"Physically active"}],"text":"Physically active"},"valueBoolean":true}]},
+        {"resourceType":"Observation","id":"ellie-demo-regina-falange-smoking","status":"final","category":[{"coding":[{"system":"http://terminology.hl7.org/CodeSystem/observation-category","code":"social-history","display":"social-history"}],"text":"social-history"}],"code":{"coding":[{"system":"http://loinc.org","code":"72166-2","display":"Tobacco smoking status"}],"text":"Tobacco smoking status"},"subject":{"reference":"Patient/ellie-demo-regina-falange"},"effectiveDateTime":"2026-12-21","valueCodeableConcept":{"coding":[{"system":"http://snomed.info/sct","code":"266919005","display":"Never smoker"}],"text":"Never smoker"}},
+        {"resourceType":"Observation","id":"ellie-demo-regina-falange-bp","status":"final","category":[{"coding":[{"system":"http://terminology.hl7.org/CodeSystem/observation-category","code":"vital-signs","display":"vital-signs"}],"text":"vital-signs"}],"code":{"coding":[{"system":"http://loinc.org","code":"85354-9","display":"Blood pressure panel"}],"text":"Blood pressure panel"},"subject":{"reference":"Patient/ellie-demo-regina-falange"},"effectiveDateTime":"2026-12-21","component":[{"code":{"coding":[{"system":"http://loinc.org","code":"8480-6","display":"Systolic blood pressure"}],"text":"Systolic blood pressure"},"valueQuantity":{"value":112,"unit":"mmHg","system":"http://unitsofmeasure.org","code":"mm[Hg]"}},{"code":{"coding":[{"system":"http://loinc.org","code":"8462-4","display":"Diastolic blood pressure"}],"text":"Diastolic blood pressure"},"valueQuantity":{"value":72,"unit":"mmHg","system":"http://unitsofmeasure.org","code":"mm[Hg]"}}]},
+        {"resourceType":"Observation","id":"ellie-demo-regina-falange-egfr","status":"final","category":[{"coding":[{"system":"http://terminology.hl7.org/CodeSystem/observation-category","code":"laboratory","display":"laboratory"}],"text":"laboratory"}],"code":{"coding":[{"system":"http://loinc.org","code":"98979-8","display":"Creatinine-based eGFR (CKD-EPI 2021)"}],"text":"Creatinine-based eGFR (CKD-EPI 2021)"},"subject":{"reference":"Patient/ellie-demo-regina-falange"},"effectiveDateTime":"2026-12-21","valueQuantity":{"value":105,"unit":"mL/min/{1.73_m2}","system":"http://unitsofmeasure.org","code":"mL/min/{1.73_m2}"}},
+        {"resourceType":"Observation","id":"ellie-demo-regina-falange-weight","status":"final","category":[{"coding":[{"system":"http://terminology.hl7.org/CodeSystem/observation-category","code":"vital-signs","display":"vital-signs"}],"text":"vital-signs"}],"code":{"coding":[{"system":"http://loinc.org","code":"29463-7","display":"Body weight"}],"text":"Body weight"},"subject":{"reference":"Patient/ellie-demo-regina-falange"},"effectiveDateTime":"2026-12-21","valueQuantity":{"value":63.5029318,"unit":"kg","system":"http://unitsofmeasure.org","code":"kg"}}
+      ];
+      var checks = await Promise.all(resources.map(function (resource) {
+        return fetch(endpoint + "/" + resource.resourceType + "/" + resource.id, { cache: "no-store" });
+      }));
+      if (checks.some(function (response) { return !response.ok && response.status !== 404 && response.status !== 410; })) {
+        throw new Error("Could not check Regina’s demo record. Try again shortly.");
+      }
+      var missingResources = resources.filter(function (resource, index) { return !checks[index].ok; });
+      if (!missingResources.length) return;
+
+      var response = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/fhir+json" },
+        body: JSON.stringify({
+          resourceType: "Bundle",
+          type: "transaction",
+          entry: missingResources.map(function (resource) {
+            return { resource: resource, request: { method: "PUT", url: resource.resourceType + "/" + resource.id } };
+          })
+        })
+      });
+      if (!response.ok) throw new Error("Could not restore Regina’s demo record. Try again shortly.");
+      var result = await response.json();
+      if (result.type !== "transaction-response" || result.entry?.length !== missingResources.length ||
+          !result.entry.every(function (entry) { return /^2\d\d\b/.test(entry.response?.status || ""); })) {
+        throw new Error("The sandbox could not confirm Regina’s complete demo record.");
+      }
+    }
+
+    (isReginaDemo ? restoreRegina() : Promise.resolve()).then(function () {
+      return FHIR.oauth2.authorize({
       // Public client. The sandbox does not require a registered secret.
       clientId: "my_web_app",
       // launch/patient asks the sandbox to pick the patient during sign-in.
@@ -50,6 +96,7 @@
       // into the full GitHub Pages URL before sending it.
       redirectUri: "index.html",
       iss: sandboxIss
+      });
     }).catch(function (error) {
       document.querySelector("h1").textContent = "Could not start sign-in";
       document.getElementById("error").textContent = error.message || String(error);
