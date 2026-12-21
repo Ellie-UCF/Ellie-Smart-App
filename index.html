@@ -157,11 +157,11 @@
     .cardiac-inputs dt { font-weight: 650; }
     .cardiac-inputs dd { margin: 0; }
     .cardiac-panel { background: linear-gradient(145deg, #e5f5f4, #f7f9ff 64%, #e8effd); }
-    .cardiac-gauge .arc { background: conic-gradient(from 270deg, #c1d3e1 0deg 180deg, transparent 180deg); }
+    .cardiac-gauge .arc { background: conic-gradient(from 270deg, #176184 0deg, #087c89 90deg, #24477f 180deg, transparent 180deg); }
     .cardiac-heading { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .75rem; row-gap: .25rem; margin-bottom: .65rem; }
     .cardiac-heading h2, .cardiac-heading p { margin: 0; }
     .cardiac-heading p { font-size: .85rem; color: #435471; }
-    .cardiac-scale span { position: absolute; z-index: 1; color: #242448; font-size: .85rem; font-weight: 750; }
+    .cardiac-scale span { position: absolute; z-index: 1; color: #fff; font-size: .85rem; font-weight: 750; }
     .cardiac-scale span:first-child { left: 8%; bottom: 4%; transform: translateX(-50%); }
     .cardiac-scale span:nth-child(2) { left: 50%; top: 8%; transform: translateX(-50%); }
     .cardiac-scale span:last-child { right: 8%; bottom: 4%; transform: translateX(50%); }
@@ -174,14 +174,14 @@
     .screening-result { padding: 1rem; background: #f4f5fc; border-radius: .7rem; }
     .screening-result .arc::after { background: #f4f5fc; }
   .gauge { position: relative; width: min(100%, 21rem); aspect-ratio: 2 / 1; margin: .25rem auto .45rem; }
-  .arc { position: absolute; inset: 0 0 auto; aspect-ratio: 1; border-radius: 50%; clip-path: inset(0 0 50%); background: conic-gradient(from 270deg, #91dfd5 0deg 80.5deg, #f4f5fc 80.5deg 81.5deg, #cebafa 81.5deg 180deg, transparent 180deg); }
+  .arc { position: absolute; inset: 0 0 auto; aspect-ratio: 1; border-radius: 50%; clip-path: inset(0 0 50%); background: conic-gradient(from 270deg, #168251 0deg, #269345 80.5deg, #f4f5fc 80.5deg 81.5deg, #ffcb34 81.5deg, #f69a26 126deg, #cf3348 180deg, transparent 180deg); }
   .arc::after { content: ""; position: absolute; inset: 17%; background: white; border-radius: 50%; }
   .needle { position: absolute; bottom: -.4rem; left: 50%; width: 30%; height: .8rem; transform-origin: left center; transform: rotate(var(--angle, 180deg)); }
   .needle::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #bd245f, #f24d61 55%, #ffb437); clip-path: polygon(0 4%, 76% 23%, 100% 50%, 76% 77%, 0 96%); }
   .needle::after { content: ""; position: absolute; left: 0; top: 50%; width: .95rem; height: .95rem; transform: translate(-50%, -50%); background: #bd245f; border: 2px solid white; border-radius: 50%; box-shadow: 0 1px 4px #43417455; }
   .gauge-range { position: absolute; top: 42%; transform: translate(-50%, -50%); color: #242448; font-size: .9rem; font-weight: 750; white-space: nowrap; }
-  .gauge-range-low { left: 20%; }
-  .gauge-range-high { left: 80%; }
+  .gauge-range-low { left: 20%; color: #fff; }
+  .gauge-range-high { left: 80%; color: #21152a; }
   #score { display: block; font-weight: 700; text-align: center; margin: 0 0 .65rem; }
   </style>
 </head>
@@ -198,7 +198,7 @@
 
     <section id="signed-out" class="card">
       <p>Sign in as the patient. This app builds an International Patient Summary from your sandbox record, then a SMART Health Link you can scan.</p>
-      <p><a class="demo-link" href="./launch.html?demo=regina">Launch Regina Demo</a></p>
+      <p><a class="demo-link" href="./launch.html?demo=regina">LAUNCH ELLIE DEMO</a></p>
       <ul>
         <li><a href="./launch.html">Sign in</a></li>
         <li><a href="./health.html">Health check</a></li>
