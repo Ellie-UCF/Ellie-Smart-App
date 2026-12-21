@@ -142,7 +142,8 @@
     #screening .screening-basics label, #screening .screening-history label { margin: 0; }
     #screening button { justify-self: start; }
     .cardiac-inputs { margin: .85rem 0 0; }
-    .cardiac-inputs div + div { margin-top: .45rem; }
+    .cardiac-inputs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem .75rem; }
+    .cardiac-inputs > div { padding: .45rem .6rem; background: #ffffffa6; border-radius: .4rem; }
     .cardiac-inputs dt { font-weight: 650; }
     .cardiac-inputs dd { margin: 0; }
     .cardiac-panel { background: linear-gradient(145deg, #e5f5f4, #f7f9ff 64%, #e8effd); }
@@ -273,9 +274,17 @@
             <p><a href="https://professional.heart.org/en/guidelines-and-statements/prevent-calculator">AHA PREVENT-ASCVD inputs</a></p>
           </div>
           <dl class="cardiac-inputs">
-            <div><dt>Patient</dt><dd>Age, sex, BMI</dd></div>
-            <div><dt>Vitals and labs</dt><dd>Systolic blood pressure, total cholesterol, HDL, eGFR</dd></div>
-            <div><dt>History and medications</dt><dd>Diabetes, current smoking, blood pressure medication, statin use</dd></div>
+            <div><dt>Age</dt><dd id="cardiac-age">Not recorded</dd></div>
+            <div><dt>Sex (chart)</dt><dd id="cardiac-sex">Not recorded</dd></div>
+            <div><dt>BMI</dt><dd id="cardiac-bmi">Not recorded</dd></div>
+            <div><dt>Systolic blood pressure</dt><dd id="cardiac-sbp">Not recorded</dd></div>
+            <div><dt>Total cholesterol</dt><dd id="cardiac-total">Not recorded</dd></div>
+            <div><dt>HDL cholesterol</dt><dd id="cardiac-hdl">Not recorded</dd></div>
+            <div><dt>eGFR</dt><dd id="cardiac-egfr">Not recorded</dd></div>
+            <div><dt>Smoking status</dt><dd id="cardiac-smoking">Not recorded</dd></div>
+            <div><dt>Diabetes status</dt><dd id="cardiac-diabetes">Needs confirmation</dd></div>
+            <div><dt>Blood pressure medication use</dt><dd id="cardiac-bp-med">Needs confirmation</dd></div>
+            <div><dt>Statin use</dt><dd id="cardiac-statin">Needs confirmation</dd></div>
           </dl>
         </section>
         </div>
@@ -356,7 +365,9 @@
     var a1cCodes = ["4548-4", "17856-6", "59261-8"];
     var hdlCodes = ["2085-9"];
     var ldlCodes = ["13457-7"];
-    var observationCodes = glucoseCodes.concat(bloodPressureCodes, smokingCodes, bmiCodes, heightCodes, weightCodes, hdlCodes, ldlCodes, a1cCodes);
+    var totalCholesterolCodes = ["2093-3", "14647-2"];
+    var egfrCodes = ["98979-8", "98980-6", "62238-1"];
+    var observationCodes = glucoseCodes.concat(bloodPressureCodes, smokingCodes, bmiCodes, heightCodes, weightCodes, hdlCodes, ldlCodes, a1cCodes, totalCholesterolCodes, egfrCodes);
 
     FHIR.oauth2.ready()
       .then(loadSummary)
@@ -454,6 +465,7 @@
       showMedications(data.medications);
       showImmunizations(data.immunizations);
       showRiskObservations(data.riskObservations, data.patient.birthDate);
+      showCardiacInputs(data.patient, data.riskObservations);
       showResultHistory(data.results);
     }
 
@@ -610,6 +622,43 @@
         if (hasCode(observation, ["8462-4"])) return labeledPressure("Diastolic", observation);
         return pressureValue(observation);
       });
+    }
+
+    function showCardiacInputs(patient, observations) {
+      var newestFirst = observations.filter(function (item) {
+        return item.status !== "entered-in-error" && item.status !== "cancelled";
+      }).sort(function (a, b) { return observationTime(b) - observationTime(a); });
+
+      function setInput(id, value) {
+        document.getElementById("cardiac-" + id).textContent = value || "Not recorded";
+      }
+
+      function latestValue(codes, decimals) {
+        return newestFirst.filter(function (item) {
+          return hasCode(item, codes);
+        }).map(function (item) {
+          return observationValue(item, decimals);
+        }).find(Boolean);
+      }
+
+      var systolic = newestFirst.filter(function (item) {
+        return hasCode(item, bloodPressureCodes);
+      }).map(function (item) {
+        return hasCode(item, ["8480-6"]) ? item : (item.component || []).find(function (part) {
+          return hasCode(part, ["8480-6"]);
+        });
+      }).find(function (item) {
+        return item && item.valueQuantity && Number.isFinite(item.valueQuantity.value);
+      });
+
+      setInput("age", formatAge(patient.birthDate));
+      setInput("sex", patient.gender && patient.gender.charAt(0).toUpperCase() + patient.gender.slice(1));
+      setInput("bmi", latestValue(bmiCodes));
+      setInput("sbp", systolic && observationValue(systolic, 0));
+      setInput("total", latestValue(totalCholesterolCodes));
+      setInput("hdl", latestValue(hdlCodes));
+      setInput("egfr", latestValue(egfrCodes));
+      setInput("smoking", latestValue(smokingCodes));
     }
 
     function labeledPressure(label, observation) {
