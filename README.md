@@ -2,7 +2,7 @@
 
 **Engage. Learn. Labs. Identify. Empower.**
 
-ELLIE helps patients review their health measurements and prepare for a conversation about type 2 diabetes and cardiovascular risk. It brings recent results, medications, problems, immunizations, and allergies into one patient summary. Built for the Fall 2026 HL7 Break the Code cohort.
+ELLIE helps patients review their health information before an appointment. It brings recent results, medications, conditions, immunizations, and allergies into one summary. Patients can explore type 2 diabetes and cardiovascular risk and share their summary using a QR code. 
 
 ## LAUNCH INSTRUCTIONS
 
