@@ -15,7 +15,7 @@ Select Sign in to view an existing patient in the SMART Health IT R4 sandbox. Se
 3. Confirm **Regina Falange** appears in the patient header. Under **Recent Results**, look for **LDL 92 mg/dL**. Complete the remaining Diabetes Screening Dial questions and select **Show screening score**. The cardiac dial displays Regina’s estimated 10-year ASCVD risk.
 4. Select **Create health link**, then open or scan the QR code in a compatible viewer to see the shared summary.
 
-The demo launch restores any missing Regina records before signing in. Use **Sign in** for the sandbox’s regular patient picker.
+Each time LAUNCH ELLIE DEMO starts, ELLIE checks for Regina Falange’s synthetic patient chart. If the sandbox has deleted it, ELLIE restores the full demo chart before signing in.
 
 ## What ELLIE adds
 
