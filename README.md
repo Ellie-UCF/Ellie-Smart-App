@@ -4,9 +4,11 @@
 
 ELLIE helps patients review their health measurements and prepare for a conversation about type 2 diabetes and cardiovascular risk. It brings recent results, medications, problems, immunizations, and allergies into one patient summary. Built for the Fall 2026 HL7 Break the Code cohort.
 
-## Try the demo
+## LAUNCH INSTRUCTIONS
 
 [Open ELLIE Smart App](https://ellie-ucf.github.io/Ellie-Smart-App/) · [Direct demo launch](https://ellie-ucf.github.io/Ellie-Smart-App/launch.html?demo=regina) · [Source repository](https://github.com/Ellie-UCF/Ellie-Smart-App)
+
+Select Sign in to view an existing patient in the SMART Health IT R4 sandbox. Select LAUNCH ELLIE DEMO and follow the steps below to try both risk dials with Regina Falange’s synthetic chart.
 
 1. Open **ELLIE Smart App** using the link above.
 2. Select **LAUNCH ELLIE DEMO** and select **Approve** if prompted by the SMART Health IT R4 sandbox.
