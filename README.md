@@ -59,7 +59,10 @@ Each request uses the authorized patient ID from the SMART session. Paths below 
   
 ## REQUIREMENT 5: Responsible development
 
-Regina Falange is a fictional patient (ever watch Friends?). ELLIE's signed-in SMART session requests read-only access to the selected patient's FHIR resources in the smarthealthit.org sandbox. The separate demo launch writes only the bundled synthetic test records to the public sandbox when those records are missing. The public client has no client secret. The SMART library keeps authorization state and access tokens in browser session storage. Sign out clears that session storage. The source, IPS export, and demo recording should contain no passwords or OAuth tokens. Record the app screens and keep authorization URLs and browser developer tools out of view.
+- **Synthetic data.** Regina Falange is a fictional patient (ever watch *Friends*?). ELLIE uses the SMART Health IT R4 sandbox. If a sandbox reset removes Regina’s chart, the demo restores it before signing in.
+- **Patient access.** The signed-in SMART session requests read access to the selected patient’s chart. The demo’s setup step is separate and writes only the bundled synthetic records needed to restore Regina’s chart.
+- **Account and sharing privacy.** ELLIE uses a public client ID. The SMART library keeps the access token in browser session storage, and signing out clears that storage. The repository and recording should contain no passwords or access tokens. Create health link uploads the encrypted summary. The link and QR code carry the key needed to open it, so share them only with the intended recipient and use synthetic data for this demo.
+- *Limits.** Sandbox charts can be incomplete. An empty section does not confirm that the patient has no records of that type. The diabetes dial is a screening tool, and the cardiac estimate is enabled for Regina’s demo. ELLIE is an educational demonstration.
 
 ## REQUIREMENT 6: Kill the Clipboard
 
@@ -68,6 +71,10 @@ Regina Falange is a fictional patient (ever watch Friends?). ELLIE's signed-in S
 - **Sharing workflow.** ELLIE retrieves the sandbox FHIR resources, assembles an International Patient Summary (IPS) document Bundle in the browser, encrypts it, uploads the encrypted document to the SHL demo service, and creates a SMART Health Link and QR code. A compatible viewer uses the link to retrieve and decrypt the document. Share synthetic data only. [IPS](https://hl7.org/fhir/uv/ips/) · [SMART Health Links](https://hl7.org/fhir/uv/smart-health-cards-and-links/links-specification.html)
 
 This is an educational sandbox demonstration. The screening results are intended for the demo and are unsuitable for clinical decision-making.
+
+**DATA FLOW**
+
+
 
 ## REPOSITORY AND PUBLISHING
 
