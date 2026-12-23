@@ -74,7 +74,7 @@ This is an educational sandbox demonstration. The screening results are intended
 
 **DATA FLOW**
 
-
+![ELLIE flow diagram](./ELLIE%20FLOW%20DIAGRAM.png)
 
 ## REPOSITORY AND PUBLISHING
 
