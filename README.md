@@ -8,30 +8,34 @@
 
 [Open ELLIE Smart App](https://ellie-ucf.github.io/Ellie-Smart-App/) · [Direct demo launch](https://ellie-ucf.github.io/Ellie-Smart-App/launch.html?demo=regina) · [Source repository](https://github.com/Ellie-UCF/Ellie-Smart-App)
 
-Select **Sign in** to view an existing patient in the SMART Health IT R4 sandbox.
+ELLIE uses patient standalone launch in the SMART Health IT R4 sandbox. The launch settings are built into the app, so there are no settings to enter.
 
-1. Open **ELLIE Smart App** using the link above.
+Select **Sign in** to view an existing patient in the sandbox.
+
+1. Click **Open ELLIE Smart App** above.
 2. Select **LAUNCH ELLIE DEMO** and select **Approve** if prompted by the SMART Health IT R4 sandbox.
-3. Confirm **Regina Falange** appears in the patient header. Under **Recent Results**, look for **LDL 92 mg/dL**. Complete the remaining Diabetes Screening Dial questions and select **Show screening score**. The cardiac dial displays Regina’s estimated 10-year ASCVD risk.
+3. Confirm **Regina Falange** appears in the patient header. Complete the remaining Diabetes Screening Dial questions and select **Show screening score**. The cardiac dial displays Regina’s estimated 10-year ASCVD risk.
 4. Select **Create health link**, then open or scan the QR code in a compatible viewer to see the shared summary.
 
 Each time LAUNCH ELLIE DEMO starts, ELLIE checks for Regina Falange’s synthetic patient chart. If the sandbox has deleted it, ELLIE restores the full demo chart before signing in.
 
 ## REQUIREMENT 1: Working app and clear purpose
 
-The course starter code provided patient sign-in, a basic summary, and the SMART Health Link flow. ELLIE adds a reorganized dashboard, dated results and clinical lists, height and weight in US units, rounded measurements for readability to two decimal places, two risk dials, and a one-click synthetic demo that restores the missing sample record. **ELLIE** helps patients prepare for an appointment by bringing recent results, medications, conditions, immunizations, and allergies into one view.
+**ELLIE** helps patients prepare for an appointment by bringing recent results, medications, conditions, immunizations, and allergies into one view.
+
+The course starter code provided patient sign-in, a basic summary, and the SMART Health Link flow. ELLIE adds a reorganized dashboard, dated results and clinical lists, height and weight in US units, rounded measurements for readability, two risk dials, and a one-click synthetic demo that restores the missing sample record.
 
 ## REQUIREMENT 2: FHIR Data retrieval and use
 
 ELLIE is a static GitHub Pages app. SMART App Launch supplies the patient context and authorizes reads from the SMART Health IT FHIR R4 sandbox. ELLIE reads Patient, Observation, Condition, MedicationRequest, Immunization, and AllergyIntolerance resources.
 
-Each request uses the authorized patient ID from the SMART session. Paths below are relative to the active FHIR base URL.
+Clinical resources reference the Patient through a `subject` or `patient` field. ELLIE uses the patient ID from the SMART session to retrieve that patient’s records. Paths below are relative to the active FHIR base URL.
 
 | FHIR resource | Example request | Where it appears |
 | --- | --- | --- |
 | Patient | `GET Patient/{id}` | Name, sex, birth date, calculated age, and location when recorded |
 | Observation | `GET Observation?patient={id}&_count=20` | Results history |
-| Observation, filtered | `GET Observation?patient={id}&code=13457-7` | Example LDL code from the broader paginated query that feeds recent results, measurements, and the dials |
+| Observation, filtered | `GET Observation?patient={id}&code=39156-5` | Example BMI code from the broader paginated query that feeds measurements and the risk dials |
 | Condition | `GET Condition?patient={id}&_count=20` | Problems and onset dates when available |
 | MedicationRequest | `GET MedicationRequest?patient={id}&_count=20` | Medications, dosing instructions, and a start or order date |
 | Immunization | `GET Immunization?patient={id}&_count=20` | Vaccine names and administration dates |
@@ -48,6 +52,8 @@ Each request uses the authorized patient ID from the SMART session. Paths below 
 | SMART library | `fhirclient@3.0.1` |
 | Requested scopes | `launch/patient openid fhirUser patient/Patient.read patient/AllergyIntolerance.read patient/Condition.read patient/MedicationRequest.read patient/Immunization.read patient/Observation.read` |
 
+The SMART library uses the issuer URL to discover the sandbox’s authorization and token endpoints. The server can grant fewer scopes than the app requests.
+
 `launch/patient` requests patient context. `openid` and `fhirUser` request identity information. The `patient/*.read` scope pattern above is expressed as individual resource scopes and grants reads for the selected patient. `FHIR.oauth2.authorize()` starts browser sign-in and approval using the authorization code flow with PKCE. When the sandbox redirects to `index.html`, `FHIR.oauth2.ready()` completes the code exchange. The resulting client uses the access token for FHIR reads.
 
 ## REQUIREMENT 4: Accurate and understandable information
@@ -62,7 +68,7 @@ Each request uses the authorized patient ID from the SMART session. Paths below 
 - **Synthetic data.** Regina Falange is a fictional patient (ever watch *Friends*?). ELLIE uses the SMART Health IT R4 sandbox. If a sandbox reset removes Regina’s chart, the demo restores it before signing in.
 - **Patient access.** The signed-in SMART session requests read access to the selected patient’s chart. The demo’s setup step is separate and writes only the bundled synthetic records needed to restore Regina’s chart.
 - **Account and sharing privacy.** ELLIE uses a public client ID. The SMART library keeps the access token in browser session storage, and signing out clears that storage. The repository and recording should contain no passwords or access tokens. Create health link uploads the encrypted summary. The link and QR code carry the key needed to open it, so share them only with the intended recipient and use synthetic data for this demo.
-- *Limits.** Sandbox charts can be incomplete. An empty section does not confirm that the patient has no records of that type. The diabetes dial is a screening tool, and the cardiac estimate is enabled for Regina’s demo. ELLIE is an educational demonstration.
+- **Limits.** Sandbox charts can be incomplete. An empty section does not confirm that the patient has no records of that type. The diabetes dial is a screening tool, and the cardiac estimate is enabled for Regina’s demo. ELLIE is an educational demonstration.
 
 ## REQUIREMENT 6: Kill the Clipboard
 
@@ -71,6 +77,8 @@ Each request uses the authorized patient ID from the SMART session. Paths below 
 - **Sharing workflow.** ELLIE retrieves the sandbox FHIR resources, assembles an International Patient Summary (IPS) document Bundle in the browser, encrypts it, uploads the encrypted document to the SHL demo service, and creates a SMART Health Link and QR code. A compatible viewer uses the link to retrieve and decrypt the document. Share synthetic data only. [IPS](https://hl7.org/fhir/uv/ips/) · [SMART Health Links](https://hl7.org/fhir/uv/smart-health-cards-and-links/links-specification.html)
 
 This is an educational sandbox demonstration. The screening results are intended for the demo and are unsuitable for clinical decision-making.
+
+A future improvement would let patients choose which sections to include before creating a health link.
 
 **DATA FLOW**
 
