@@ -107,9 +107,23 @@
     .error { color: #8a1f1f; }
     .muted { color: #4f5778; }
     #qr { display: none; margin-top: .75rem; overflow-x: auto; }
-    .patient-overview { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: .6rem 1rem; margin: 0; }
-    .patient-overview dt { color: #4f5778; font-size: .85rem; }
-    .patient-overview dd { margin: .1rem 0 0; font-weight: 650; }
+    .patient-card h2 { text-align: center; }
+    .patient-overview {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+      margin: 0;
+      text-align: center;
+    }
+    .patient-overview > div { padding: .5rem .85rem; }
+    .patient-overview > div + div { border-inline-start: 1px solid #d3c9ec; }
+    .patient-overview dt { color: #4f5778; font-size: .95rem; font-weight: 650; }
+    .patient-overview dd { margin: .2rem 0 0; font-size: clamp(1.1rem, 2vw, 1.4rem); font-weight: 750; }
+    @media (max-width: 40rem) {
+      .patient-overview { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .patient-overview > div:nth-child(odd) { border-inline-start: 0; }
+      .patient-overview > div:nth-child(n + 3) { border-top: 1px solid #d3c9ec; }
+      #patient-location-row { grid-column: 1 / -1; }
+    }
     .measurement-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; margin: .65rem 0 0; }
     .measurement-tiles > div {
       --tile-fill: #e6f6f4;
