@@ -2,13 +2,13 @@
 
 **Engage. Learn. Labs. Identify. Empower.**
 
-ELLIE helps patients review their health information before an appointment. It brings recent results, medications, conditions, immunizations, and allergies into one summary. Patients can explore type 2 diabetes and cardiovascular risk and share their summary using a QR code. 
+**ELLIE** helps patients review their health information before an appointment. It brings recent results, medications, conditions, immunizations, and allergies into one summary. Patients can explore type 2 diabetes and cardiovascular risk and share their summary using a QR code. 
 
 ## LAUNCH INSTRUCTIONS
 
 [Open ELLIE Smart App](https://ellie-ucf.github.io/Ellie-Smart-App/) · [Direct demo launch](https://ellie-ucf.github.io/Ellie-Smart-App/launch.html?demo=regina) · [Source repository](https://github.com/Ellie-UCF/Ellie-Smart-App)
 
-Select Sign in to view an existing patient in the SMART Health IT R4 sandbox. Select LAUNCH ELLIE DEMO and follow the steps below to try both risk dials with Regina Falange’s synthetic chart.
+Select **Sign in** to view an existing patient in the SMART Health IT R4 sandbox.
 
 1. Open **ELLIE Smart App** using the link above.
 2. Select **LAUNCH ELLIE DEMO** and select **Approve** if prompted by the SMART Health IT R4 sandbox.
@@ -17,11 +17,11 @@ Select Sign in to view an existing patient in the SMART Health IT R4 sandbox. Se
 
 Each time LAUNCH ELLIE DEMO starts, ELLIE checks for Regina Falange’s synthetic patient chart. If the sandbox has deleted it, ELLIE restores the full demo chart before signing in.
 
-## What ELLIE adds
+## REQUIREMENT 1: Working app and clear purpose
 
-The course starter code provided patient sign-in, a basic summary, and the SMART Health Link flow. ELLIE adds a reorganized dashboard, dated results and clinical lists, height and weight in US units, rounded measurements for readability to two decimal places, two risk dials, and a one-click synthetic demo that restores the missing sample record.
+The course starter code provided patient sign-in, a basic summary, and the SMART Health Link flow. ELLIE adds a reorganized dashboard, dated results and clinical lists, height and weight in US units, rounded measurements for readability to two decimal places, two risk dials, and a one-click synthetic demo that restores the missing sample record. **ELLIE** helps patients prepare for an appointment by bringing recent results, medications, conditions, immunizations, and allergies into one view.
 
-## FHIR data retrieval
+## REQUIREMENT 2: FHIR Data retrieval and use
 
 ELLIE is a static GitHub Pages app. SMART App Launch supplies the patient context and authorizes reads from the SMART Health IT FHIR R4 sandbox. ELLIE reads Patient, Observation, Condition, MedicationRequest, Immunization, and AllergyIntolerance resources.
 
@@ -37,7 +37,7 @@ Each request uses the authorized patient ID from the SMART session. Paths below 
 | Immunization | `GET Immunization?patient={id}&_count=20` | Vaccine names and administration dates |
 | AllergyIntolerance | `GET AllergyIntolerance?patient={id}&_count=20` | Allergy names and recorded onset dates |
 
-## SMART workflow and settings
+## REQUIREMENT 3: SMART workflow and settings
 
 | Setting | Value |
 | --- | --- |
@@ -50,17 +50,18 @@ Each request uses the authorized patient ID from the SMART session. Paths below 
 
 `launch/patient` requests patient context. `openid` and `fhirUser` request identity information. The `patient/*.read` scope pattern above is expressed as individual resource scopes and grants reads for the selected patient. `FHIR.oauth2.authorize()` starts browser sign-in and approval using the authorization code flow with PKCE. When the sandbox redirects to `index.html`, `FHIR.oauth2.ready()` completes the code exchange. The resulting client uses the access token for FHIR reads.
 
-## Reading the results
+## REQUIREMENT 4: Accurate and understandable information
 
 **Not recorded** means a value or date was unavailable in the retrieved data. **None recorded** means the section has no entries to display. Several summary lists also fall back to an empty display if their request fails. The broad resource queries fetch a limited page, so a blank or short list cannot confirm that the complete chart has no more entries. If the dedicated recent-results request fails, ELLIE displays a load message and shows **Unavailable** for results it could not recover. A failed sign-in or patient read is shown as an error.
 
 - **Diabetes screening.** The point-based questionnaire follows the CDC prediabetes risk test. Age is calculated from date of birth and BMI is taken from the chart when available. Those fields are read-only when filled from the chart. The display is a screening score. [CDC risk test and scoring](https://www.cdc.gov/diabetes/widgets/risktest/)
 - **Heart and stroke risk.** Regina’s synthetic chart provides the inputs for the base AHA PREVENT 10-year ASCVD equation. Other sandbox records can display available inputs. [AHA PREVENT calculator](https://professional.heart.org/en/guidelines-and-statements/prevent-calculator)
-## Responsible development
+  
+## REQUIREMENT 5: Responsible development
 
 Regina Falange is a fictional patient (ever watch Friends?). ELLIE's signed-in SMART session requests read-only access to the selected patient's FHIR resources in the smarthealthit.org sandbox. The separate demo launch writes only the bundled synthetic test records to the public sandbox when those records are missing. The public client has no client secret. The SMART library keeps authorization state and access tokens in browser session storage. Sign out clears that session storage. The source, IPS export, and demo recording should contain no passwords or OAuth tokens. Record the app screens and keep authorization URLs and browser developer tools out of view.
 
-## Kill the Clipboard
+## REQUIREMENT 6: Kill the Clipboard
 
 **Create health link** puts the patient's medications, allergies, and other chart information into an International Patient Summary (IPS) and shares it through a SMART Health Link and QR code. A compatible viewer can open the summary, reducing the need to re-enter the same information.
 
@@ -68,7 +69,7 @@ Regina Falange is a fictional patient (ever watch Friends?). ELLIE's signed-in S
 
 This is an educational sandbox demonstration. The screening results are intended for the demo and are unsuitable for clinical decision-making.
 
-## Repository and publishing
+## REPOSITORY AND PUBLISHING
 
 | File | Purpose |
 | --- | --- |
