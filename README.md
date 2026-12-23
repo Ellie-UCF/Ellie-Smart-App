@@ -35,7 +35,6 @@ Clinical resources reference the Patient through a `subject` or `patient` field.
 | --- | --- | --- |
 | Patient | `GET Patient/{id}` | Name, sex, birth date, calculated age, and location when recorded |
 | Observation | `GET Observation?patient={id}&_count=20` | Results history |
-| Observation, filtered | `GET Observation?patient={id}&code=39156-5` | Example BMI code from the broader paginated query that feeds measurements and the risk dials |
 | Condition | `GET Condition?patient={id}&_count=20` | Problems and onset dates when available |
 | MedicationRequest | `GET MedicationRequest?patient={id}&_count=20` | Medications, dosing instructions, and a start or order date |
 | Immunization | `GET Immunization?patient={id}&_count=20` | Vaccine names and administration dates |
