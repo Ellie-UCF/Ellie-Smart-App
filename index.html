@@ -382,8 +382,25 @@
       <section class="card share-card">
         <h2>SMART Health Link</h2>
         <p class="muted">Creates a SMART Health Link and hosts the encrypted summary on the public SHL demo server so you can scan right away.</p>
+        <fieldset id="share-sections">
+          <legend>What to share</legend>
+          <label><input type="checkbox" value="problems" checked> Problems</label>
+          <label><input type="checkbox" value="allergies" checked> Allergies</label>
+          <label><input type="checkbox" value="medications" checked> Medications</label>
+          <label><input type="checkbox" value="immunizations" checked> Immunizations</label>
+          <label><input type="checkbox" value="results" checked> Results</label>
+        </fieldset>
+        <p class="muted">Patient identity is always included. Uncheck a section to withhold its records.</p>
+        <p><label for="share-hours">Share for</label>
+          <select id="share-hours">
+            <option value="24">24 hours</option>
+            <option value="72">72 hours</option>
+            <option value="168">1 week</option>
+            <option value="336">2 weeks</option>
+          </select>
+        </p>
         <p><button id="share" type="button" disabled>Create health link</button></p>
-        <p id="share-status" class="muted"></p>
+        <p id="share-status" class="muted" role="status"></p>
         <textarea id="share-link" hidden readonly></textarea>
         <p id="qr" aria-label="QR code for the SMART Health Link"></p>
       </section>
@@ -424,10 +441,35 @@
       location.href = "./";
     });
 
-    document.getElementById("share").addEventListener("click", function () {
-      createHealthLink(summary).catch(function (error) {
-        document.getElementById("share-status").textContent = error.message || String(error);
-      });
+    document.getElementById("share").addEventListener("click", async function (event) {
+      var button = event.currentTarget;
+      var options = document.getElementById("share-sections");
+      var duration = document.getElementById("share-hours");
+      var status = document.getElementById("share-status");
+      var selected = new Set(Array.from(options.querySelectorAll("input:checked"), function (input) {
+        return input.value;
+      }));
+      var hours = Number(duration.value);
+      if (!selected.size) {
+        status.textContent = "Choose at least one section to share.";
+        return;
+      }
+      if (![24, 72, 168, 336].includes(hours)) {
+        status.textContent = "Choose a supported sharing duration.";
+        return;
+      }
+      var previousLink = document.getElementById("share-link");
+      previousLink.hidden = true;
+      previousLink.value = "";
+      document.getElementById("qr").textContent = "";
+      button.disabled = options.disabled = duration.disabled = true;
+      try {
+        await createHealthLink(summary, selected, hours);
+      } catch (error) {
+        status.textContent = error.message || String(error);
+      } finally {
+        button.disabled = options.disabled = duration.disabled = false;
+      }
     });
 
     // The sandbox does not implement Patient/$summary. These reads are the
@@ -860,22 +902,23 @@
     // SMART Health Link: encrypt the IPS, host it on the public SHL demo API,
     // then put that short manifest URL in the link. Spec:
     // https://hl7.org/fhir/uv/smart-health-cards-and-links/links-specification.html
-    async function createHealthLink(data) {
+    async function createHealthLink(data, selected, hours) {
       var status = document.getElementById("share-status");
       status.textContent = "Encrypting the summary…";
       var jose = await import("https://cdn.jsdelivr.net/npm/jose@4.15.5/+esm");
-      var bundle = ipsBundle(data);
+      var bundle = ipsBundle(data, selected);
       var keyBytes = crypto.getRandomValues(new Uint8Array(32));
       var key = base64url(keyBytes);
       var token = await new jose.CompactEncrypt(new TextEncoder().encode(JSON.stringify(bundle)))
         .setProtectedHeader({ alg: "dir", enc: "A256GCM", cty: "application/fhir+json" })
         .encrypt(keyBytes);
 
+      var expiration = Math.floor(Date.now() / 1000) + hours * 3600;
       status.textContent = "Hosting the encrypted file…";
       var created = await fetch("https://api.vaxx.link/api/shl", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: "{}"
+        body: JSON.stringify({ exp: expiration })
       });
       if (!created.ok) throw new Error("Could not create a health link (" + created.status + ").");
       var shl = await created.json();
@@ -892,6 +935,7 @@
       var payload = {
         url: "https://api.vaxx.link/api/shl/" + shl.id,
         key: key,
+        exp: expiration,
         label: "International Patient Summary"
       };
       var shlink = "shlink:/" + base64url(JSON.stringify(payload));
@@ -901,7 +945,8 @@
       var box = document.getElementById("share-link");
       box.hidden = false;
       box.value = viewer;
-      status.textContent = "Scan this code, or copy the link.";
+      status.textContent = "Scan this code, or copy the link. Link access ends " +
+        new Date(expiration * 1000).toLocaleString() + " (your local time).";
     }
 
     function drawQr(text) {
@@ -916,15 +961,30 @@
       });
     }
 
-    function ipsBundle(data) {
+    function ipsBundle(data, selected) {
       var patient = data.patient;
       var entries = [entry(patient)];
-      var problems = data.problems.map(entry);
-      var allergies = data.allergies.map(entry);
-      var medications = data.medications.map(entry);
-      var immunizations = data.immunizations.map(entry);
-      var results = data.results.map(entry);
-      entries = entries.concat(problems, allergies, medications, immunizations, results);
+      var sections = [
+        { key: "problems", title: "Problems", code: "11450-4", required: true },
+        { key: "allergies", title: "Allergies and intolerances", code: "48765-2", required: true },
+        { key: "medications", title: "Medications", code: "10160-0", required: true },
+        { key: "immunizations", title: "Immunizations", code: "11369-6" },
+        { key: "results", title: "Results", code: "30954-2" }
+      ].flatMap(function (definition) {
+        if (selected.has(definition.key)) {
+          var items = data[definition.key].map(entry);
+          entries.push(...items);
+          return [section(definition.title, definition.code, items)];
+        }
+        if (!definition.required) return [];
+        // Keep the required IPS section header without including its records.
+        var withheld = section(definition.title, definition.code, []);
+        withheld.emptyReason = {
+          coding: [{ system: "http://terminology.hl7.org/CodeSystem/list-empty-reason", code: "withheld" }],
+          text: "Not shared by the patient"
+        };
+        return [withheld];
+      });
 
       var composition = {
         resourceType: "Composition",
@@ -934,13 +994,7 @@
         date: new Date().toISOString(),
         title: "International Patient Summary",
         author: [{ display: "SMART Patient App" }],
-        section: [
-          section("Problems", "11450-4", problems),
-          section("Allergies and intolerances", "48765-2", allergies),
-          section("Medications", "10160-0", medications),
-          section("Immunizations", "11369-6", immunizations),
-          section("Results", "30954-2", results)
-        ]
+        section: sections
       };
       entries.unshift(entry(composition));
 
