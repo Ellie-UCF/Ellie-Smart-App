@@ -15,7 +15,7 @@ Select **Sign in** to view an existing patient in the sandbox.
 1. Click **Open ELLIE Smart App** above.
 2. Select **LAUNCH ELLIE DEMO** and select **Approve** if prompted by the SMART Health IT R4 sandbox.
 3. Confirm **Regina Falange** appears in the patient header. Complete the remaining Diabetes Screening Dial questions and select **Show screening score**. The cardiac dial displays Regina’s estimated 10-year ASCVD risk.
-4. Under **What to share**, choose the sections and set **Share for** to 24 hours, 72 hours, 1 week, or 2 weeks. Select **Create health link**, then open the link or scan the QR code to see the shared summary.
+4. Under **What to share**, choose Recent Vital Signs, Laboratory Results, Medications, Problems, or Immunizations, and set **Share for** to 24 hours, 72 hours, 1 week, or 2 weeks. Select **Create health link**, then open the link or scan the QR code to see the shared summary.
 
 Each time LAUNCH ELLIE DEMO starts, ELLIE checks for Regina Falange’s synthetic patient chart. If the sandbox has deleted it, ELLIE restores the full demo chart before signing in.
 
@@ -34,7 +34,7 @@ Clinical resources reference the Patient through a `subject` or `patient` field.
 | FHIR resource | Example request | Where it appears |
 | --- | --- | --- |
 | Patient | `GET Patient/{id}` | Name, sex, birth date, calculated age, and location when recorded |
-| Observation | `GET Observation?patient={id}&_count=20` | Results history |
+| Observation | `GET Observation?patient={id}&_count=20` | Laboratory Results and recent vital signs |
 | Condition | `GET Condition?patient={id}&_count=20` | Problems and onset dates when available |
 | MedicationRequest | `GET MedicationRequest?patient={id}&_count=20` | Medications, dosing instructions, and a start or order date |
 | Immunization | `GET Immunization?patient={id}&_count=20` | Vaccine names and administration dates |
@@ -77,7 +77,7 @@ The SMART library uses the issuer URL to discover the sandbox’s authorization 
 
 This is an educational sandbox demonstration. The screening results are intended for the demo and are unsuitable for clinical decision-making.
 
-Patients can choose which sections to share. Patient identity is always included. Required IPS section headings remain when withheld, but the underlying records are excluded. The demo host stops serving the manifest to new requests after the selected duration. Expiration does not retract copies a recipient already saved.
+Patients can choose which sections to share. Recent Vital Signs includes the latest height, weight, blood pressure, and BMI when available. Laboratory Results includes labs such as HDL and LDL. Patient identity is always included. Allergy records are withheld from these demo shares. Required IPS section headings remain when withheld, but the underlying records are excluded. The demo host stops serving the manifest to new requests after the selected duration. Expiration does not retract copies a recipient already saved.
 
 **DATA FLOW**
 
