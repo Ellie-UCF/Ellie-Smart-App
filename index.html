@@ -243,18 +243,18 @@
               <div><dt>Glucose</dt><dd id="risk-glucose">Loading…</dd></div>
               <div><dt>A1C</dt><dd id="risk-a1c">Loading…</dd></div>
               <div><dt>Smoking status</dt><dd id="risk-smoking">Loading…</dd></div>
-              <div><dt>HDL cholesterol</dt><dd id="health-hdl">Loading…</dd></div>
+
             </dl>
           </section>
 
           <section class="card risk-card" aria-labelledby="recent-heading">
-            <h2 id="recent-heading">Recent results</h2>
+            <h2 id="recent-heading">Recent Vital Signs</h2>
             <p id="recent-status" role="status">Loading results…</p>
             <dl class="patient-details">
               <div><dt>Height</dt><dd id="recent-height">Pending</dd></div>
               <div><dt>Blood pressure</dt><dd id="recent-bp">Pending</dd></div>
-              <div><dt>HDL</dt><dd id="recent-hdl">Pending</dd></div>
-              <div><dt>LDL</dt><dd id="recent-ldl">Pending</dd></div>
+              <div><dt>Weight</dt><dd id="recent-weight">Pending</dd></div>
+              <div><dt>BMI</dt><dd id="recent-bmi">Pending</dd></div>
             </dl>
           </section>
           <section class="card risk-card" aria-labelledby="allergies-heading">
@@ -367,7 +367,7 @@
       <div class="summary-grid">
 
         <section class="card results-card">
-          <h2 id="results-heading">Results</h2>
+          <h2 id="results-heading">Laboratory Results</h2>
           <p id="results-empty" hidden>None recorded</p>
           <table id="results-table" class="results-table" aria-labelledby="results-heading">
             <thead>
@@ -385,12 +385,12 @@
         <fieldset id="share-sections">
           <legend>What to share</legend>
           <label><input type="checkbox" value="problems" checked> Problems</label>
-          <label><input type="checkbox" value="allergies" checked> Allergies</label>
+          <label><input type="checkbox" value="vitals" checked> Recent Vital Signs</label>
           <label><input type="checkbox" value="medications" checked> Medications</label>
           <label><input type="checkbox" value="immunizations" checked> Immunizations</label>
-          <label><input type="checkbox" value="results" checked> Results</label>
+          <label><input type="checkbox" value="laboratory" checked> Laboratory Results</label>
         </fieldset>
-        <p class="muted">Patient identity is always included. Uncheck a section to withhold its records.</p>
+        <p class="muted">Patient identity is always included. Uncheck a section to withhold its records. Allergy records are not shared.</p>
         <p><label for="share-hours">Share for</label>
           <select id="share-hours">
             <option value="24">24 hours</option>
@@ -559,7 +559,7 @@
       showImmunizations(data.immunizations);
       showRiskObservations(data.riskObservations, data.patient.birthDate);
       showCardiacInputs(data.patient, data.riskObservations);
-      showResultHistory(data.results);
+      showResultHistory(laboratoryResults(data.riskObservations));
     }
 
     function hasCode(observation, codes) {
@@ -652,39 +652,67 @@
         });
         if (!diastolic) continue;
         var value = pressureValue({ component: [systolic, diastolic] });
-        if (/^\d+\/\d+/.test(value)) return { observation: systolic, value: value };
+        if (/^\d+\/\d+/.test(value)) return { observation: systolic, pairedObservation: diastolic, value: value };
       }
       return null;
     }
 
-    // Render the latest usable measurements and their dates beside the patient identity.
-    function showRecentResults(observations, failed) {
-      var byDate = observations.filter(function (item) {
-        return item.status !== "entered-in-error" && item.status !== "cancelled";
-      }).sort(function (a, b) { return observationTime(b) - observationTime(a); });
-      var rows = [
-        ["recent-height", heightCodes], ["recent-bp", bloodPressureCodes],
-        ["recent-hdl", hdlCodes], ["recent-ldl", ldlCodes]
+    function recentVitalRows(observations) {
+      var byDate = observations.filter(usableObservation)
+        .sort(function (a, b) { return observationTime(b) - observationTime(a); });
+      function quantity(id, codes, format) {
+        var item = byDate.find(function (observation) {
+          return hasCode(observation, codes) && Number.isFinite(observation.valueQuantity?.value);
+        });
+        return { id: id, reading: item ? { observation: item, value: format(item) } : null };
+      }
+      return [
+        quantity("recent-height", heightCodes, heightInUsUnits),
+        { id: "recent-bp", reading: recentBloodPressure(byDate) },
+        quantity("recent-weight", weightCodes, weightInUsUnits),
+        quantity("recent-bmi", bmiCodes, observationValue)
       ];
+    }
+
+    function usableObservation(item) {
+      return item.status !== "entered-in-error" && item.status !== "cancelled";
+    }
+
+    function recentVitalRecords(observations) {
+      return recentVitalRows(observations).flatMap(function (row) {
+        if (!row.reading) return [];
+        return [row.reading.observation, row.reading.pairedObservation].filter(Boolean);
+      });
+    }
+
+    function laboratoryResults(observations) {
+      var labCodes = glucoseCodes.concat(a1cCodes, hdlCodes, ldlCodes, totalCholesterolCodes, egfrCodes);
+      var vitalCodes = heightCodes.concat(weightCodes, bmiCodes, bloodPressureCodes, smokingCodes);
+      var results = observations.filter(function (item) {
+        return usableObservation(item) && !hasCode(item, vitalCodes) && (hasCode(item, labCodes)
+          || (item.category || []).some(function (category) {
+            return (category.coding || []).some(function (coding) {
+              return coding.system === "http://terminology.hl7.org/CodeSystem/observation-category"
+                && coding.code === "laboratory";
+            });
+          }));
+      });
+      return Array.from(new Map(results.map(function (item) {
+        return [item.id || item, item];
+      })).values());
+    }
+
+    function showRecentResults(observations, failed) {
+      var rows = recentVitalRows(observations);
       rows.forEach(function (row) {
-        var reading = row[0] === "recent-bp" ? recentBloodPressure(byDate) : null;
-        if (row[0] !== "recent-bp") {
-          var item = byDate.find(function (observation) {
-            return hasCode(observation, row[1]) && observation.valueQuantity
-              && typeof observation.valueQuantity.value === "number";
-          });
-          if (item) reading = { observation: item, value: hasCode(item, heightCodes) ? heightInUsUnits(item) : observationValue(item) };
-        }
-        document.getElementById(row[0]).textContent = reading
+        var reading = row.reading;
+        document.getElementById(row.id).textContent = reading
           ? reading.value + " · " + observationDateLabel(reading.observation)
           : failed ? "Unavailable" : "Not recorded";
       });
       var status = document.getElementById("recent-status");
-      var hasMatches = byDate.some(function (item) {
-        return rows.some(function (row) { return hasCode(item, row[1]); });
-      });
-      status.textContent = failed ? "Some recent results could not be loaded. Try signing in again."
-        : hasMatches ? "" : "This sandbox patient has no matching observations.";
+      status.textContent = failed ? "Some recent vital signs could not be loaded. Try signing in again."
+        : rows.some(function (row) { return row.reading; }) ? "" : "This sandbox patient has no matching vital signs.";
       status.hidden = !status.textContent;
     }
 
@@ -709,7 +737,7 @@
       show("risk-glucose", glucoseCodes);
       show("risk-smoking", smokingCodes);
       show("risk-a1c", a1cCodes);
-      show("health-hdl", hdlCodes);
+
       show("risk-bp", bloodPressureCodes, function (observation) {
         if (hasCode(observation, ["8480-6"])) return labeledPressure("Systolic", observation);
         if (hasCode(observation, ["8462-4"])) return labeledPressure("Diastolic", observation);
@@ -969,10 +997,13 @@
         { key: "allergies", title: "Allergies and intolerances", code: "48765-2", required: true },
         { key: "medications", title: "Medications", code: "10160-0", required: true },
         { key: "immunizations", title: "Immunizations", code: "11369-6" },
-        { key: "results", title: "Results", code: "30954-2" }
+        { key: "vitals", title: "Vital Signs", code: "8716-3" },
+        { key: "laboratory", title: "Laboratory Results", code: "30954-2" }
       ].flatMap(function (definition) {
         if (selected.has(definition.key)) {
-          var items = data[definition.key].map(entry);
+          var observations = definition.key === "vitals" ? recentVitalRecords(data.riskObservations)
+            : definition.key === "laboratory" ? laboratoryResults(data.riskObservations) : data[definition.key];
+          var items = observations.map(entry);
           entries.push(...items);
           return [section(definition.title, definition.code, items)];
         }
