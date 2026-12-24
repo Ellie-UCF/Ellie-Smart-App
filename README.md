@@ -53,11 +53,13 @@ Clinical resources reference the Patient through a `subject` or `patient` field.
 
 The SMART library uses the issuer URL to discover the sandbox’s authorization and token endpoints. The server can grant fewer scopes than the app requests.
 
-`launch/patient` requests patient context. `openid` and `fhirUser` request identity information. The `patient/*.read` scope pattern above is expressed as individual resource scopes and grants reads for the selected patient. `FHIR.oauth2.authorize()` starts browser sign-in and approval using the authorization code flow with PKCE. When the sandbox redirects to `index.html`, `FHIR.oauth2.ready()` completes the code exchange. The resulting client uses the access token for FHIR reads.
+`launch/patient` requests patient context. `openid` requests OpenID Connect (OIDC) sign-in, and `fhirUser` requests information identifying the signed-in user as a FHIR resource. The `patient/*.read` scope pattern above is expressed as individual resource scopes and grants reads for the selected patient. `FHIR.oauth2.authorize()` starts browser sign-in and approval using the authorization code flow with PKCE. After approval, the sandbox redirects the browser to `index.html` with an authorization code. `FHIR.oauth2.ready()` uses the code and the PKCE verifier created for that sign-in attempt to request an access token from the sandbox. The resulting SMART client uses that access token for FHIR reads.
 
 ## REQUIREMENT 4: Accurate and understandable information
 
 **Not recorded** means a value or date was unavailable in the retrieved data. **None recorded** means the section has no entries to display. Several summary lists also fall back to an empty display if their request fails. The broad resource queries fetch a limited page, so a blank or short list cannot confirm that the complete chart has no more entries. If the dedicated recent-results request fails, ELLIE displays a load message and shows **Unavailable** for results it could not recover. A failed sign-in or patient read is shown as an error.
+
+- **Medication example.** Regina’s omeprazole entry comes from a `MedicationRequest`. ELLIE shows the medication name and the prescribed instructions from that request. The chart entry does not establish whether Regina is taking the medication.
 
 - **Diabetes screening.** The point-based questionnaire follows the CDC prediabetes risk test. Age is calculated from date of birth and BMI is taken from the chart when available. Those fields are read-only when filled from the chart. The display is a screening score. [CDC risk test and scoring](https://www.cdc.gov/diabetes/widgets/risktest/)
 - **Heart and stroke risk.** Regina’s synthetic chart provides the inputs for the base AHA PREVENT 10-year ASCVD equation. Other sandbox records can display available inputs. [AHA PREVENT calculator](https://professional.heart.org/en/guidelines-and-statements/prevent-calculator)
