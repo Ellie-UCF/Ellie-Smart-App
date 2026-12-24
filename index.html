@@ -116,8 +116,8 @@
     }
     .patient-overview > div { padding: .5rem .85rem; }
     .patient-overview > div + div { border-inline-start: 1px solid #d3c9ec; }
-    .patient-overview dt { color: #4f5778; font-size: .95rem; font-weight: 650; }
-    .patient-overview dd { margin: .2rem 0 0; font-size: clamp(1.1rem, 2vw, 1.4rem); font-weight: 750; }
+    .patient-overview dt { color: #4f5778; font-size: 1.1rem; font-weight: 700; }
+    .patient-overview dd { margin: .2rem 0 0; font-size: clamp(1.2rem, 2.2vw, 1.6rem); font-weight: 750; }
     @media (max-width: 40rem) {
       .patient-overview { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .patient-overview > div:nth-child(odd) { border-inline-start: 0; }
@@ -227,7 +227,7 @@
           <div><dt>Sex</dt><dd id="patient-sex"></dd></div>
           <div><dt>DOB</dt><dd id="patient-dob"></dd></div>
           <div><dt>Age</dt><dd id="patient-age"></dd></div>
-          <div id="patient-location-row" hidden><dt>Location</dt><dd id="patient-location"></dd></div>
+          <div id="patient-location-row" hidden><dt>City, State</dt><dd id="patient-location"></dd></div>
         </dl>
       </div>
 
