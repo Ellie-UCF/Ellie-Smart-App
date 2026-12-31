@@ -73,7 +73,7 @@ The SMART library uses the issuer URL to discover the sandbox’s authorization 
 
 ## REQUIREMENT 6: Kill the Clipboard
 
-**Create health link** puts the patient's medications, allergies, and other chart information into an International Patient Summary (IPS) and shares it through a SMART Health Link and QR code. A compatible viewer can open the summary, reducing the need to re-enter the same information.
+**Create health link** puts the selected sections of the patient’s chart into an International Patient Summary (IPS) and shares it through a SMART Health Link and QR code. A compatible viewer can open the summary, reducing the need to re-enter the same information.
 
 - **Sharing workflow.** ELLIE retrieves the sandbox FHIR resources, assembles an International Patient Summary (IPS) document Bundle in the browser, encrypts it, uploads the encrypted document to the SHL demo service, and creates a SMART Health Link and QR code. A compatible viewer uses the link to retrieve and decrypt the document. Share synthetic data only. [IPS](https://hl7.org/fhir/uv/ips/) · [SMART Health Links](https://hl7.org/fhir/uv/smart-health-cards-and-links/links-specification.html)
 
